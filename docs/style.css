@@ -58,8 +58,24 @@ button:hover { background: var(--tint); }
 #menuBtn { flex: none; }
 #steps { display: flex; gap: 6px; } #steps button { width: 44px; padding: 0; display: grid; place-items: center; }
 @media (max-width: 859px) { #steps { position: fixed; z-index: 3; left: 16px; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); } #steps button { width: 48px; min-height: 48px; box-shadow: 0 3px 12px #0005; } #steps.none, .writing #steps { display: none; } }
-.grip { flex: none; display: grid; place-items: center; width: 30px; margin: -6px -8px -6px -6px; align-self: stretch; opacity: .45; cursor: grab; touch-action: none; } #tabs a .grip svg { width: 16px; color: inherit; } #tabs a:hover .grip { opacity: 1; }
-#tabs a { -webkit-user-drag: none; -webkit-user-select: none; user-select: none; } #tabs a.drag { background: #ffffff2e; outline: 2px solid var(--gold); cursor: grabbing; } #tabs a.drag[aria-current] { background: var(--gold); }
+/* টেনে সাজানোর ফোঁটা আর নাম বদলানোর কলম */
+.grip { flex: none; display: grid; place-items: center; width: 26px; color: var(--soft); opacity: .55; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } .grip svg { width: 16px; }
+.ren { flex: none !important; display: grid; place-items: center; width: 28px; height: 34px; margin-left: -8px; opacity: .6; cursor: pointer; } .ren svg { width: 16px; } .ren:hover { opacity: 1; } .brand .ren { margin-left: auto; }
+#tabs .grip { align-self: stretch; margin: -6px -8px -6px -12px; color: inherit; } #tabs a :is(.grip, .ren) svg { color: inherit; }
+#main li[data-id], .h, summary, .cell { position: relative; }
+#main li > .grip { position: absolute; left: -21px; top: 0; width: 22px; height: 38px; }
+#main li.chip > .grip { position: static; margin: 0 -8px 0 4px; height: 34px; color: inherit; } .chips .chip > span { flex: 1; } .steps .chip > .grip { order: -1; margin: 0 4px 0 -8px !important; }
+#main li.card > .grip { left: auto; right: 48px; top: 3px; color: #fff; }
+:is(.h, summary) > .grip { width: 30px; height: 36px; } .h.mid > .grip, summary.mid > .grip { position: absolute; right: 0; } .editing :is(.h, summary).mid > .grip { right: 48px; }
+.cell > .grip { position: absolute; left: 6px; top: 6px; height: 34px; }
+@media (hover: hover) and (pointer: fine) { #main li:not(:hover) > .grip, .cell:not(:hover) > .grip { opacity: 0; } .grip:hover { opacity: 1; } }
+#tabs a, .tile, .chip { -webkit-user-drag: none; } #tabs a { -webkit-user-select: none; user-select: none; }
+.drag { opacity: .4; outline: 2px dashed var(--gold); outline-offset: 2px; }
+.sorting, .sorting * { cursor: grabbing !important; -webkit-user-select: none; user-select: none; } .sorting .ins { display: none !important; }
+.folding #main > section > :not(.h), .folding #main > details > :not(summary) { display: none; } .folding #main { padding-bottom: 60vh; }
+#drop { position: fixed; inset: auto; margin: 0; padding: 0; border: 0; background: var(--gold); border-radius: 3px; pointer-events: none; box-shadow: 0 0 0 2px #0004; } #drop.box { background: #dcb66733; border: 3px solid var(--gold); border-radius: 12px; }
+#ghost { position: fixed; inset: 0 auto auto 0; margin: 0; max-width: 260px; padding: 6px 12px; border-radius: 10px; background: #0b5548; color: #fff; border: 1px solid var(--gold); font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; box-shadow: 0 4px 14px #0007; }
+.gone { width: 100%; margin-top: 10px; }
 #editBtn { position: fixed; right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 3; min-height: 52px; padding: 0 24px; border: 0; background: var(--gold); color: #1f1400; font-weight: 600; box-shadow: 0 3px 12px #0005; }
 #tip { background: var(--tint); border-radius: 8px; padding: 6px 12px; }
 #tip, #note, #upd { flex: 1 0 100%; margin: 0; font-size: 15px; line-height: 1.5; color: var(--soft); }
@@ -242,7 +258,7 @@ body, #side { padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bot
 }
 /* ফোনে অংশের নামগুলো এক লাইনে সরে */
 @media (max-width: 859px) and (pointer: coarse) {
-  #jump { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; }
+  #jump { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -12px; padding-inline: 12px; }
   #jump a { flex: none; }
 }
 @media (max-width: 420px) { .bar { padding-inline: 12px; } #main > section, details { padding-inline: 14px; } #body { padding-inline: 12px; } }

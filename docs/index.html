@@ -16,7 +16,7 @@
 </head>
 <body>
 <aside id="side" class="pattern" popover>
-  <a class="brand" href="#home"><img src="icon.svg" alt="" width="42" height="42"><span id="name"></span></a>
+  <a class="brand" href="#home"><img src="icon.svg" alt="" width="42" height="42"><span id="name"></span><span class="ren" role="button" data-do="hero" title="অ্যাপের নাম বদলান" aria-label="অ্যাপের নাম বদলান"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg></span></a>
   <nav id="tabs" aria-label="পাতা"></nav>
 </aside>
 <div id="page">
@@ -65,6 +65,8 @@
 </div>
 <dialog id="dlg"></dialog>
 <div id="pen" role="toolbar" aria-label="লেখার বোতাম" hidden><button type="button" data-pen="done" class="main">শেষ</button><button type="button" data-pen="undo" class="ic" title="আগের অবস্থা (Ctrl+Z)" aria-label="আগের অবস্থা"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button type="button" data-pen="redo" class="ic" title="সামনের অবস্থা (Ctrl+Y)" aria-label="সামনের অবস্থা"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg></button><button type="button" data-pen="above" data-only="item">রো উপরে</button><button type="button" data-pen="new" data-only="item section" title="নিচে নতুন রো">রো নিচে</button><button type="button" data-pen="cell" data-only="text verse row fact card" title="একই রো-তে নতুন সেল">+ সেল</button><button type="button" data-pen="nocell" data-only="row fact card">সেল মুছুন</button><button type="button" data-pen="mid" data-only="section head">মাঝে নিন</button><button type="button" data-pen="line" title="নতুন লাইন (Shift+Enter)">লাইন</button><button type="button" data-pen="color" title="বাছা লেখা রঙিন (Ctrl+B)">রঙিন</button><button type="button" data-pen="del" class="red" data-only="item">রো মুছুন</button><button type="button" data-pen="more">আরও</button></div>
+<div id="drop" popover="manual"></div>
+<div id="ghost" popover="manual"></div>
 <div id="toast" role="status"></div>
 <script src="data.js"></script>
 <script src="store.js"></script>

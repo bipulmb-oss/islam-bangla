@@ -15,6 +15,8 @@
     ["below", "এর নিচে নতুন যোগ করুন", '<path d="M12 5v14M5 12h14"/>'], ["del", "মুছুন", '<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/>']].map(([a, n, d]) => `<button type="button" data-do="${a}" title="${n}" aria-label="${n}">${svg(d)}</button>`).join("") + "</span>";
   // এডিট চালু না থাকলেও মাউস নিলে সারির নিচে আসে
   const ins = '<span class="ins"><button type="button" data-do="below" title="এর নিচে নতুন রো">+ রো</button><button type="button" data-do="cell" title="এই রো-তে নতুন সেল">+ সেল</button></span>';
+  const grip = `<i class="grip" title="ধরে টেনে সরান">${svg('<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/>')}</i>`;
+  const ren = id => `<span class="ren" role="button" data-do="rename" data-id="${esc(id)}" title="নাম বদলান" aria-label="নাম বদলান">${svg('<path d="M4 20l1-4L16 5l3 3L8 19z"/>')}</span>`;
   const dots = (id, what) => `<button class="copy more" type="button" data-do="menu" data-id="${esc(id)}" aria-label="${what} বদলান">${svg('<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>')}</button>`;
 
   // পাতার আইকন। ইউজার পাতা বদলানোর সময় বেছে নিতে পারেন (data.icon), না নিলে HOME_ICONS
@@ -88,7 +90,7 @@
   const F = (id, f, hint) => ` data-f="${f}" data-n="${esc(id)}" data-ph="${hint}"`;
   function item(node, kind, n) {
     const d = node.data, type = typeOf(d), f = (k, hint) => F(node.id, k, hint), btn = raw ? "" : edit ? (kind === "chips" || kind === "steps" || type === "card" ? "" : quick(node.id)) + dots(node.id, "লেখা") : copyBtn;
-    const li = (cls, body) => `<li class="${cls}" data-id="${esc(node.id)}">${body}${raw || edit || !node.id ? "" : ins}</li>`;
+    const li = (cls, body) => `<li class="${cls}" data-id="${esc(node.id)}">${body}${raw || edit || !node.id ? "" : ins}${raw || query || !node.id ? "" : grip}</li>`;
     if (type === "card") return li("card w" + n % 5, `<h3${f("name", "নাম")}>${rich(d.name)}</h3>${btn}<dl>${d.pairs.map(([a, b], i) => `<div>${a || raw ? `<dt${f(`p.${i}.0`, "শিরোনাম")}>${rich(a)}</dt>` : ""}<dd${f(`p.${i}.1`, "লেখা")}>${rich(b)}</dd></div>`).join("")}</dl>`);
     if (type === "text" && (kind === "chips" || kind === "steps")) return li("chip", `<span${f("s", "লেখা")}>${rich(d)}</span>` + (edit ? btn : ""));
     if (type === "row") return li("cells" + (edit && !raw ? " e" : ""), d.map((c, i) => i ? `<span${f("c." + i, "ঘর")}>${rich(c)}</span>` : `<strong${f("c.0", "ঘর")}>${rich(c)}</strong>`).join("") + (edit ? btn : "")).replace("<li ", `<li style="--n:${Math.max(1, d.length)}" `);
@@ -114,8 +116,8 @@
     const name = `${query ? `<small>${esc(from)}</small>` : ""}<span${F(s.id, "title", "শিরোনাম")}>${esc(bn(nfc(title)))}</span>`;
     const more = edit ? dots(s.id, "অংশ") : "", mid = isMid(s) ? " mid" : "";
     return kind === "sura" && !query
-      ? `<details id="${esc(s.id)}"${opened.has(s.id) ? " open" : ""}><summary class="${mid}"><h2>${name}</h2>${more}</summary>${list}</details>`
-      : `<section id="${esc(s.id)}"><div class="h${mid}"><h2>${name}</h2>${more}</div>${list}</section>`;
+      ? `<details id="${esc(s.id)}"${opened.has(s.id) ? " open" : ""}><summary class="${mid}"><h2>${name}</h2>${more}${grip}</summary>${list}</details>`
+      : `<section id="${esc(s.id)}"><div class="h${mid}"><h2>${name}</h2>${more}${query ? "" : grip}</div>${list}</section>`;
   }
 
   const tabs = () => Store.children("");
@@ -132,7 +134,7 @@
     const last = all.find(t => t.id === local.get("last"));
     $("resume").hidden = !last;
     if (last) { $("resume").href = "#" + last.id; $("resume").textContent = `পড়া চালিয়ে যান: ${nfc(last.data.title)}`; }
-    $("cards").innerHTML = all.map(t => `<div class="cell"><a class="tile" href="#${esc(t.id)}"><span class="ico">${icon(iconOf(t))}</span><strong>${esc(nfc(t.data.title))}</strong><small>${bn(Store.children(t.id).length)}টি অংশ, ${bn(total(t))}টি লেখা</small></a>${edit ? dots(t.id, "পাতা") : ""}</div>`).join("") +
+    $("cards").innerHTML = all.map(t => `<div class="cell" data-tab="${esc(t.id)}"><a class="tile" draggable="false" href="#${esc(t.id)}"><span class="ico">${icon(iconOf(t))}</span><strong>${esc(nfc(t.data.title))}</strong><small>${bn(Store.children(t.id).length)}টি অংশ, ${bn(total(t))}টি লেখা</small></a>${edit ? dots(t.id, "পাতা") : ""}${grip}</div>`).join("") +
       (edit ? '<button class="tile new" type="button" data-do="addTab">+ নতুন পাতা</button>' : "");
   }
   function draw() {
@@ -167,7 +169,7 @@
     $("none").hidden = !query || found.length > 0;
     $("empty").hidden = isHome || !!query || edit || found.length > 0;
     $("tabs").innerHTML = `<a href="#home"${isHome ? ' aria-current="page"' : ""}>${svg('<path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/>')}<span>হোম</span></a>` +
-      all.map(t => `<a href="#${esc(t.id)}" data-tab="${esc(t.id)}" draggable="false"${t.id === tab && !query ? ' aria-current="page"' : ""}>${icon(iconOf(t))}<span>${esc(nfc(t.data.title))}</span><small>${bn(total(t))}</small><i class="grip" title="ধরে টেনে উপরে-নিচে সরান">${svg('<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/>')}</i></a>`).join("") +
+      all.map(t => `<a href="#${esc(t.id)}" data-tab="${esc(t.id)}" draggable="false"${t.id === tab && !query ? ' aria-current="page"' : ""}>${icon(iconOf(t))}<span>${esc(nfc(t.data.title))}</span><small>${bn(total(t))}</small>${ren(t.id)}${grip}</a>`).join("") +
       '<button type="button" data-do="addTab">+ নতুন পাতা</button>';
     const at = all.findIndex(t => t.id === tab), step = (t, label) => t ? `<a href="#${esc(t.id)}"><small>${label}</small>${esc(nfc(t.data.title))}</a>` : "<span></span>";
     $("pager").hidden = !!query || !cur || all.length < 2;
@@ -443,7 +445,8 @@
     if (!node) dlg.querySelector("input").focus();
   }
   function editTab(node) {
-    open(node ? "পাতা বদলান" : "নতুন পাতা", `<form>${field(["title", "পাতার নাম"], node?.data.title)}<fieldset><legend>আইকন</legend>${Object.keys(ICONS).map(k => `<label><input type="radio" name="icon" value="${k}"${k === (node ? iconOf(node) : "page") ? " checked" : ""}>${icon(k)}</label>`).join("")}</fieldset>${save}</form>`);
+    open(node ? "পাতা বদলান" : "নতুন পাতা", `<form>${field(["title", "পাতার নাম"], node?.data.title)}<fieldset><legend>আইকন</legend>${Object.keys(ICONS).map(k => `<label><input type="radio" name="icon" value="${k}"${k === (node ? iconOf(node) : "page") ? " checked" : ""}>${icon(k)}</label>`).join("")}</fieldset>${save}${node ? '<button type="button" class="red gone">এই পাতা মুছুন</button>' : ""}</form>`);
+    if (node) dlg.querySelector(".gone").onclick = () => del(node);
     submit(f => {
       if (!f.title.trim()) throw new Error("নাম লিখুন।");
       const id = node?.id || Store.newId();
@@ -826,7 +829,8 @@
     copy: async b => toast(await copy(plain(Store.nodes.get(b.closest("[data-id]").dataset.id).data)) ? "কপি হয়েছে" : "কপি করা যায়নি"),
     menu: b => menu(b.dataset.id),
     editNow: b => { const n = at(b); n.data.img ? editNode(n) : start(n.id); }, up: b => move(at(b), -1), down: b => move(at(b), 1), below: b => addNear(at(b), false), cell: b => { const n = at(b); start(n.id, Array.isArray(n.data) ? "c." + (n.data.length - 1) : undefined); addCell(); }, del: b => del(at(b)),
-    hero: editHero,
+    rename: b => { if (sideOpen()) $("side").hidePopover(); editTab(Store.nodes.get(b.dataset.id)); },
+    hero: () => { if (sideOpen()) $("side").hidePopover(); editHero(); },
     add: b => startNew({ parent: b.dataset.id }),
     addSection: () => editSection(null), addTab: () => { if (sideOpen()) $("side").hidePopover(); editTab(null); }
   };
@@ -835,6 +839,7 @@
     const b = e.target.closest("[data-do]");
     if (b) { e.preventDefault(); return DO[b.dataset.do](b); }
     const t = e.target, sum = t.closest("summary");
+    if (t.closest("#main .grip, #cards .grip")) { e.preventDefault(); tapped = null; return; }
     // ভাঁজের শিরোনামে লেখার সময় স্পেস চাপলে ব্রাউজার নিজে একটা click পাঠায়, তাতে যেন ভাঁজ না বদলায়
     if (ed && (ed.box.contains(t) || sum?.contains(ed.box))) { if (sum) e.preventDefault(); return; }
     if (!$("page").contains(t) || t.closest("a, input, button")) { tapped = null; return; }
@@ -867,42 +872,127 @@
     const el = $(a.dataset.go); if (el.tagName === "DETAILS") el.open = true;
     el.scrollIntoView();
   });
-  // পাতার তালিকা টেনে সাজানো: মাউসে নামের যেকোনো জায়গা ধরে, আঙুলে ডান পাশের ফোঁটাগুলো ধরে
-  $("tabs").addEventListener("pointerdown", e => {
-    const a = e.target.closest("[data-tab]");
-    if (!a || ed || stale || e.button || (e.pointerType !== "mouse" && !e.target.closest(".grip"))) return;
-    const el = a, y0 = e.clientY;
-    let moved = false;
+  // ---------- টেনে সাজানো ----------
+  // সব জায়গায় একই: ফোঁটা (.grip) ধরে; মাউসে পাতা, হোমের কার্ড আর নামের ঘর যেকোনো জায়গা ধরেই।
+  // টানার সময় DOM নড়ে না, শুধু #drop দাগটা দেখায় কোথায় বসবে; ছাড়লে একবারে জমা হয় (iPhone-এ টানা মাঝপথে ছোটে না)
+  const TABS = "#tabs > [data-tab], #cards > [data-tab]", ITEM = "#main li[data-id]", SEC = "#main > section, #main > details";
+  const idOf = el => el.dataset.tab || el.dataset.id || el.id;
+  // popover, কারণ ফোনে পাতার তালিকাও popover, সাধারণ জিনিস তার নিচে ঢাকা পড়ে
+  const float = (id, on) => { const el = $(id); if (el.matches(":popover-open") !== on) on ? el.showPopover() : el.hidePopover(); };
+  addEventListener("pointerdown", e => {
+    const t = e.target, g = t.closest?.(".grip");
+    if (e.button || drag || dlg.open || !t.closest || (!g && (e.pointerType !== "mouse" || t.closest("button, [data-do], [contenteditable]")))) return;
+    let el = t.closest(TABS) || t.closest(ITEM) || (g && t.closest(SEC));
+    if (!el || (!g && !el.matches(TABS) && !el.matches(".chip")) || (query && $("main").contains(el))) return;
+    if (ed || stale) {
+      if (!g) return;
+      const id = idOf(el), sel = el.matches(TABS) ? (el.closest("#tabs") ? "#tabs > [data-tab]" : "#cards > [data-tab]") : el.matches(ITEM) ? ITEM : SEC;
+      finish(true); draw();
+      el = [...document.querySelectorAll(sel)].find(x => idOf(x) === id); if (!el) return;
+    }
+    if (g) e.preventDefault();
+    const id = idOf(el), kind = el.matches(TABS) ? "tab" : el.matches(ITEM) ? "item" : "section", root = el.parentElement;
+    const x0 = e.clientX, y0 = e.clientY;
+    let x = x0, y = y0, on = false, to = null, frame = 0;
     drag = el;
-    const order = () => [...$("tabs").querySelectorAll("[data-tab]")];
-    const first = order().indexOf(el);
-    const move = m => {
-      if (m.pointerId !== e.pointerId || (!moved && Math.abs(m.clientY - y0) < 6)) return;
-      moved = true; el.classList.add("drag");
-      const box = $("tabs").getBoundingClientRect();
-      if (m.clientY < box.top + 40) $("tabs").scrollTop -= 10; else if (m.clientY > box.bottom - 40) $("tabs").scrollTop += 10;
-      for (const o of order()) {
-        if (o === el) continue;
-        const r = o.getBoundingClientRect(), after = el.compareDocumentPosition(o) & 4;
-        if (after ? m.clientY > r.top + r.height / 2 : m.clientY < r.top + r.height / 2) { o[after ? "after" : "before"](el); if (!after) break; }
-      }
+    const line = (r, side) => {
+      const s = $("drop").style, w = 4;
+      $("drop").className = side === "box" ? "box" : "";
+      s.left = (side === "right" ? r.right + 2 : side === "left" ? r.left - 6 : r.left) + "px"; s.top = (side === "bottom" ? r.bottom - 2 : side === "top" ? r.top - 2 : r.top) + "px";
+      s.width = (side === "left" || side === "right" ? w : r.width) + "px"; s.height = (side === "top" || side === "bottom" ? w : r.height) + "px";
+      float("drop", true);
     };
+    const aim = () => {
+      const under = document.elementFromPoint(x, y);
+      if (!under) return;
+      let o = under.closest(kind === "tab" ? TABS : kind === "item" ? ITEM : SEC);
+      if (kind === "tab" && o?.parentElement !== root) o = null;
+      if (o === el) { to = null; float("drop", false); return; }
+      if (o) {
+        const r = o.getBoundingClientRect(), grid = kind !== "section" && r.width < o.parentElement.clientWidth * .7;
+        const before = grid ? x < r.left + r.width / 2 : y < r.top + r.height / 2;
+        to = { ref: idOf(o), before };
+        return line(r, grid ? (before ? "left" : "right") : before ? "top" : "bottom");
+      }
+      if (kind === "tab") return;
+      const page = under.closest("#tabs > [data-tab]");   // অন্য পাতায়
+      if (page) { to = { page: page.dataset.tab }; return line(page.getBoundingClientRect(), "box"); }
+      const s = kind === "item" && under.closest(SEC);   // খালি বা ভাঁজ করা অংশ, বা অংশের শেষে
+      if (s && (!s.querySelector("li[data-id]") || under.closest("summary, .add"))) { to = { into: s.id }; line((s.querySelector("summary") || s).getBoundingClientRect(), "box"); }
+    };
+    // কিনারায় গেলে পাতা নিজে সরে
+    const loop = () => {
+      frame = requestAnimationFrame(loop);
+      const box = $("tabs").getBoundingClientRect(), side = root === $("tabs") || (box.width && x < box.right && x >= box.left);
+      const top = side ? box.top : 70, end = side ? box.bottom : innerHeight, edge = 60;
+      const by = y < top + edge ? -Math.ceil((top + edge - y) / 5) : y > end - edge ? Math.ceil((y - end + edge) / 5) : 0;
+      if (by) { const s = Math.max(-16, Math.min(16, by)); if (side) $("tabs").scrollTop += s; else scrollBy({ top: s, behavior: "instant" }); aim(); }
+    };
+    const move = m => {
+      if (m.pointerId !== e.pointerId) return;
+      x = m.clientX; y = m.clientY;
+      if (!on) {
+        if (Math.hypot(x - x0, y - y0) < 6) return;
+        on = true; getSelection().removeAllRanges();
+        el.classList.add("drag"); document.body.classList.add("sorting");
+        const n = Store.nodes.get(id);
+        $("ghost").textContent = (n.type === "item" ? plain(n.data) || "ছবি" : n.data.title).slice(0, 42); float("ghost", true);
+        // পুরো অংশ টানার সময় সব অংশ গুটিয়ে শুধু হেডলাইন থাকে, দূরে নেওয়া সহজ হয়
+        if (kind === "section") { document.body.classList.add("folding"); scrollBy({ top: el.getBoundingClientRect().top + 24 - y, behavior: "instant" }); }
+        loop();
+      }
+      $("ghost").style.transform = `translate(${Math.min(x + 14, innerWidth - $("ghost").offsetWidth - 8)}px, ${y - 44}px)`;
+      aim();
+    };
+    const esc = k => { if (k.key === "Escape") end({ pointerId: e.pointerId, type: "cancel" }); };
     const end = u => {
       if (u.pointerId !== e.pointerId) return;
-      removeEventListener("pointermove", move); removeEventListener("pointerup", end); removeEventListener("pointercancel", end);
-      const l = order(), i = l.indexOf(el), node = x => x && Store.nodes.get(x.dataset.tab);
-      drag = null; el.classList.remove("drag");
-      if (moved) {
+      for (const [k, f] of [["pointermove", move], ["pointerup", end], ["pointercancel", end], ["keydown", esc]]) removeEventListener(k, f, true);
+      cancelAnimationFrame(frame);
+      drag = null; el.classList.remove("drag"); document.body.classList.remove("sorting", "folding"); float("drop", false); float("ghost", false);
+      if (on) {
         // টানা শেষে যে click আসে তাতে যেন পাতা না খোলে
         const stop = c => { c.preventDefault(); c.stopPropagation(); };
-        addEventListener("click", stop, { capture: true, once: true }); setTimeout(() => removeEventListener("click", stop, true));
+        addEventListener("click", stop, { capture: true, once: true }); setTimeout(() => removeEventListener("click", stop, true), 50);
       }
       setTimeout(() => {
-        if (moved && i !== first && u.type === "pointerup") commit([{ id: el.dataset.tab, pos: mid(node(l[i - 1]), node(l[i + 1])) }], "পাতা সরানো হয়েছে");
-        else if (moved || stale) draw();
+        if (on && to && u.type === "pointerup" && settle(id, to)) return;
+        if (on || stale) draw();
+        if (on && kind === "section") $(id)?.scrollIntoView({ block: "center", behavior: "instant" });
       });
     };
-    addEventListener("pointermove", move); addEventListener("pointerup", end); addEventListener("pointercancel", end);
+    for (const [k, f] of [["pointermove", move], ["pointerup", end], ["pointercancel", end], ["keydown", esc]]) addEventListener(k, f, true);
+  });
+  /** টেনে ছাড়ার পর নতুন জায়গায় বসায়। to = {ref, before} বা {into: অংশ} বা {page: পাতা} */
+  function settle(id, to) {
+    const n = Store.nodes.get(id);
+    let parent, l, i;
+    if (to.ref) {
+      const o = Store.nodes.get(to.ref); if (!o) return false;
+      parent = o.parent; l = Store.children(parent);
+      const a = l.findIndex(x => x.id === id), b = l.findIndex(x => x.id === to.ref);
+      if (a >= 0 && a === b + (to.before ? -1 : 1)) return false;   // আগের জায়গাতেই
+      l = l.filter(x => x.id !== id); i = l.findIndex(x => x.id === to.ref) + (to.before ? 0 : 1);
+    } else {
+      parent = to.into || (n.type === "section" ? to.page : Store.children(to.page).at(-1)?.id);
+      if (!parent) { toast("ওই পাতায় আগে একটা অংশ (হেডলাইন) যোগ করুন"); return false; }
+      if (parent === n.parent && to.page) return false;
+      l = Store.children(parent).filter(x => x.id !== id); i = l.length;
+    }
+    const far = to.page && to.page !== tab;
+    commit([{ id, parent, pos: mid(l[i - 1], l[i]) }], far ? `“${nfc(Store.nodes.get(to.page).data.title)}” পাতায় গেছে` : "সরানো হয়েছে");
+    if (n.type !== "tab" && !far) reveal(id);
+    return true;
+  }
+  // পাশের তালিকায় নামে ডাবল ক্লিক করলে নাম বদলানোর জানালা। dblclick ধরা যায় না:
+  // প্রথম ক্লিকে পাতা খুলে তালিকা নতুন করে আঁকা হয়, তাই দুই ক্লিকের মাঝের সময় গোনা
+  let named = null;
+  $("side").addEventListener("click", e => {
+    const a = e.target.closest("#tabs > [data-tab], .brand"), key = a && (a.dataset.tab || "brand");
+    if (!a || e.target.closest(".ren, .grip")) { named = null; return; }
+    if (named?.key !== key || e.timeStamp - named.at > 450) { named = { key, at: e.timeStamp }; return; }
+    named = null; e.preventDefault();
+    if (key === "brand") DO.hero(); else DO.rename({ dataset: { id: key } });
   });
   // কীবোর্ডে: পাতার নামে থেকে Alt+↑ বা Alt+↓
   $("tabs").addEventListener("keydown", e => {
