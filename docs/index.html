@@ -26,14 +26,14 @@
   <button id="sync" type="button" aria-label="সিঙ্ক করুন"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5"/></svg></button>
   <button id="menuBtn" type="button">মেনু</button>
   <button id="editBtn" type="button">এডিট</button>
-  <p id="tip" hidden>এডিট চালু আছে: যেকোনো লেখায় চাপ দিলেই বদলানোর জানালা খুলবে।</p>
+  <p id="tip" hidden>এডিট চালু আছে: যেকোনো লেখায় এক চাপ দিলেই লেখা যাবে, নিজে নিজে সেভ হবে। সরানো, মোছা আর ছবি পাশের ⋮ থেকে।</p>
   <p id="note" role="status" hidden></p>
   <p id="upd" hidden>নতুন ভার্সন <span id="updName"></span> এসেছে। <a id="updLink">ডাউনলোড করুন</a></p>
 </div>
 <div id="body">
 <section id="home" hidden>
   <div class="hero pattern">
-    <div class="hi"><p id="ar" lang="ar" dir="rtl"></p><h1 id="greet"></h1><p id="today"></p><a id="resume" hidden></a><button id="heroEdit" type="button" data-do="hero" hidden>এই লেখা বদলান</button></div>
+    <div class="hi"><p id="ar" data-f="ar" data-n="app-home" data-ph="আরবি লেখা" lang="ar" dir="rtl"></p><h1 id="greet" data-f="title" data-n="app-home" data-ph="বড় লেখা"></h1><p id="today"></p><a id="resume" hidden></a><button id="heroEdit" type="button" data-do="hero" hidden>এই লেখা বদলান</button></div>
     <svg class="arch" viewBox="0 0 320 310" aria-hidden="true">
       <defs>
         <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b2f4a"/><stop offset=".6" stop-color="#3b7f86"/><stop offset="1" stop-color="#f0c987"/></linearGradient>
@@ -54,7 +54,7 @@
   </div>
   <div id="cards"></div>
 </section>
-<header id="head" class="pattern"><div><h1 id="title"></h1><p id="stats"></p></div><button id="tabMenu" type="button" data-do="menu" hidden>পাতা বদলান</button></header>
+<header id="head" class="pattern"><div><h1 id="title" data-ph="পাতার নাম"></h1><p id="stats"></p></div><button id="tabMenu" type="button" data-do="menu" hidden>পাতা বদলান</button></header>
 <nav id="jump" aria-label="এই পাতার অংশ"></nav>
 <main id="main"></main>
 <p id="none" hidden>এই শব্দটি পাওয়া যায়নি। অন্য বানানে চেষ্টা করুন।</p>
@@ -63,6 +63,7 @@
 </div>
 </div>
 <dialog id="dlg"></dialog>
+<div id="pen" role="toolbar" aria-label="লেখার বোতাম" hidden><button type="button" data-pen="done" class="main">শেষ</button><button type="button" data-pen="new" data-only>+ নতুন</button><button type="button" data-pen="line" title="নতুন লাইন (Shift+Enter)">লাইন</button><button type="button" data-pen="color" title="বাছা লেখা রঙিন (Ctrl+B)">রঙিন</button><button type="button" data-pen="del" class="red" data-only>মুছুন</button><button type="button" data-pen="more">আরও</button></div>
 <div id="toast" role="status"></div>
 <script src="data.js"></script>
 <script src="store.js"></script>

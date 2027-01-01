@@ -1,6 +1,6 @@
 // আইফোনের (Safari → Add to Home Screen) জন্য: পুরো অ্যাপ ফোনে জমা রাখে, তাই ইন্টারনেট ছাড়াও খোলে।
 // V বদলালে তবেই ফোন নতুন ফাইল আনে। build-apk.sh নিজে V বসায়, হাতে বদলাতে হয় না।
-const V = "f87d09d6ed";
+const V = "d759247ac8";
 const FILES = ["index.html", "style.css", "data.js", "store.js", "app.js", "icon.svg", "icon-180.png"];
 const url = f => new URL(f, registration.scope).href;
 

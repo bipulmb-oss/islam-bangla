@@ -34,7 +34,7 @@
   const iconOf = t => ICONS[t.data.icon] ? t.data.icon : HOME_ICONS[t.id] || "page";
   const icon = name => svg(ICONS[name]);
 
-  let tab = null, query = "", edit = false;
+  let tab = null, query = "", edit = false, raw = false;   // raw: লেখার ঘর আঁকা হচ্ছে, খালি ঘরও দেখায়
   const opened = new Set();
 
   // ---------- লেখার ধরন ----------
@@ -68,6 +68,7 @@
 
   // ---------- আঁকা ----------
   const hit = s => {
+    if (raw) return esc(s);
     const t = nfc(s);
     if (!query) return esc(t);
     let out = "", at = 0, i;
@@ -81,32 +82,34 @@
   const rich = s => String(s ?? "").split("**").map((p, i) => i % 2 ? `<b>${hit(p)}</b>` : hit(p)).join("");
   const safeImg = s => /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s) ? s : "";
 
+  // কোন লেখার কোন ঘর: ডাবল ক্লিকে এটা দেখেই এডিট হয়
+  const F = (id, f, hint) => ` data-f="${f}" data-n="${esc(id)}" data-ph="${hint}"`;
   function item(node, kind, n) {
-    const d = node.data, type = typeOf(d), btn = edit ? (kind === "chips" || kind === "steps" || type === "card" ? "" : quick(node.id)) + dots(node.id, "লেখা") : copyBtn;
+    const d = node.data, type = typeOf(d), f = (k, hint) => F(node.id, k, hint), btn = raw ? "" : edit ? (kind === "chips" || kind === "steps" || type === "card" ? "" : quick(node.id)) + dots(node.id, "লেখা") : copyBtn;
     const li = (cls, body) => `<li class="${cls}" data-id="${esc(node.id)}">${body}</li>`;
-    if (type === "card") return li("card w" + n % 5, `<h3>${rich(d.name)}</h3>${btn}<dl>${d.pairs.map(([a, b]) => `<div>${a ? `<dt>${rich(a)}</dt>` : ""}<dd>${rich(b)}</dd></div>`).join("")}</dl>`);
-    if (type === "text" && (kind === "chips" || kind === "steps")) return li("chip", rich(d) + (edit ? btn : ""));
-    if (type === "row") return li("cells" + (edit ? " e" : ""), d.map((c, i) => i ? `<span>${rich(c)}</span>` : `<strong>${rich(c)}</strong>`).join("") + (edit ? btn : "")).replace("<li ", `<li style="--n:${Math.max(1, d.length)}" `);
-    if (type === "head") return li("sub", `<h3>${rich(d.h)}</h3>${edit ? btn : ""}`);
-    if (type === "img") return li("pic", `<figure><img src="${safeImg(Store.img(d.img))}" alt="${esc(d.cap || "")}">${d.cap ? `<figcaption>${rich(d.cap)}</figcaption>` : ""}</figure>${edit ? btn : ""}`);
+    if (type === "card") return li("card w" + n % 5, `<h3${f("name", "নাম")}>${rich(d.name)}</h3>${btn}<dl>${d.pairs.map(([a, b], i) => `<div>${a || raw ? `<dt${f(`p.${i}.0`, "শিরোনাম")}>${rich(a)}</dt>` : ""}<dd${f(`p.${i}.1`, "লেখা")}>${rich(b)}</dd></div>`).join("")}</dl>`);
+    if (type === "text" && (kind === "chips" || kind === "steps")) return li("chip", `<span${f("s", "লেখা")}>${rich(d)}</span>` + (edit ? btn : ""));
+    if (type === "row") return li("cells" + (edit && !raw ? " e" : ""), d.map((c, i) => i ? `<span${f("c." + i, "ঘর")}>${rich(c)}</span>` : `<strong${f("c.0", "ঘর")}>${rich(c)}</strong>`).join("") + (edit ? btn : "")).replace("<li ", `<li style="--n:${Math.max(1, d.length)}" `);
+    if (type === "head") return li("sub", `<h3${f("h", "ছোট শিরোনাম")}>${rich(d.h)}</h3>${edit ? btn : ""}`);
+    if (type === "img") return li("pic", `<figure><img src="${safeImg(Store.img(d.img))}" alt="${esc(d.cap || "")}">${d.cap || raw ? `<figcaption${f("cap", "ছবির নিচের লেখা")}>${rich(d.cap)}</figcaption>` : ""}</figure>${edit ? btn : ""}`);
     let num = "", body;
-    if (type === "fact") body = `<div class="fact">${d.k ? `<h4>${rich(d.k)}</h4>` : ""}${d.v.map(v => `<p>${rich(v)}</p>`).join("")}</div>`;
+    if (type === "fact") body = `<div class="fact">${d.k || raw ? `<h4${f("k", "নাম")}>${rich(d.k)}</h4>` : ""}${(raw && !d.v.length ? [""] : d.v).map((v, i) => `<p${f("v." + i, "বিবরণ")}>${rich(v)}</p>`).join("")}</div>`;
     else if (type === "verse") {
-      num = kind === "sura" || d.n ? `<span class="num">${esc(bn(d.n || ""))}</span>` : "";
-      body = `<div><p class="say">${rich(d.t)}</p>${d.m ? `<p class="mean">${rich(d.m)}</p>` : ""}${d.r ? `<p class="mean">${rich(d.r)}</p>` : ""}</div>`;
+      num = kind === "sura" || d.n ? `<span class="num"${f("n", "নং")}>${esc(raw ? d.n || "" : bn(d.n || ""))}</span>` : "";
+      body = `<div><p class="say"${f("t", "উচ্চারণ")}>${rich(d.t)}</p>${d.m || raw ? `<p class="mean"${f("m", "অর্থ বা ফজিলত")}>${rich(d.m)}</p>` : ""}${d.r || raw ? `<p class="mean"${f("r", "কতবার")}>${rich(d.r)}</p>` : ""}</div>`;
     } else {
       num = kind === "list" ? `<span class="num">${bn(n + 1)}</span>` : "";
-      body = `<p>${rich(d)}</p>`;
+      body = `<p${f("s", "লেখা")}>${rich(d)}</p>`;
     }
     return li("row" + (num ? " n" : ""), num + body + btn);
   }
 
   function section(s, rows, from) {
     const { title, kind, virtue } = s.data, el = kind === "list" ? "ol" : "ul";
-    const vir = !query && virtue?.length ? `<div class="virtue"><h3>ফজিলত</h3>${virtue.map(v => `<p>${rich(v)}</p>`).join("")}</div>` : "";
+    const vir = !query && virtue?.length ? `<div class="virtue"><h3>ফজিলত</h3>${virtue.map((v, i) => `<p${F(s.id, "virtue." + i, "ফজিলত")}>${rich(v)}</p>`).join("")}</div>` : "";
     const list = `${vir}<${el} class="${esc(kind)}">${rows.map(([it, n]) => item(it, kind, n)).join("")}</${el}>` +
       (edit ? `<button class="add" type="button" data-do="add" data-id="${esc(s.id)}">+ এখানে লেখা যোগ করুন</button>` : "");
-    const name = (query ? `<small>${esc(from)}</small>` : "") + esc(bn(nfc(title)));
+    const name = `${query ? `<small>${esc(from)}</small>` : ""}<span${F(s.id, "title", "শিরোনাম")}>${esc(bn(nfc(title)))}</span>`;
     const more = edit ? dots(s.id, "অংশ") : "";
     return kind === "sura" && !query
       ? `<details id="${esc(s.id)}"${opened.has(s.id) ? " open" : ""}><summary><h2>${name}</h2>${more}</summary>${list}</details>`
@@ -129,6 +132,8 @@
       (edit ? '<button class="tile new" type="button" data-do="addTab">+ নতুন পাতা</button>' : "");
   }
   function draw() {
+    if (ed) { stale = true; return; }   // লেখার মাঝে সিঙ্ক থেকে কিছু এলে লেখা শেষে আঁকে
+    stale = false;
     const all = tabs();
     if (!all.some(t => t.id === tab)) tab = "home";
     const cur = Store.nodes.get(tab), isHome = !cur && !query;
@@ -144,6 +149,7 @@
     $("home").hidden = !isHome;
     if (isHome) home(all);
     $("head").hidden = isHome;
+    if (cur && !query) { $("title").dataset.f = "title"; $("title").dataset.n = cur.id; } else { delete $("title").dataset.f; delete $("title").dataset.n; }
     $("title").textContent = query ? "খোঁজার ফল" : cur ? nfc(cur.data.title) : "";
     $("stats").textContent = `${bn(found.length)}টি অংশ, ${bn(count)}টি লেখা`;
     document.title = cur ? `${cur.data.title} | ${hero().name}` : hero().name;
@@ -189,7 +195,7 @@
     if (a.top < b.top || a.bottom > b.bottom) $("tabs").scrollTop += a.top - b.top - b.height / 2;
   }
   const sideOpen = () => $("side").matches(":popover-open");
-  function show(id) { if (sideOpen()) $("side").hidePopover(); tab = id; query = ""; $("q").value = ""; if (Store.nodes.get(id)?.type === "tab") local.set("last", id); draw(); centerTab(); scrollTo({ top: 0, behavior: "instant" }); }
+  function show(id) { finish(); if (sideOpen()) $("side").hidePopover(); tab = id; query = ""; $("q").value = ""; if (Store.nodes.get(id)?.type === "tab") local.set("last", id); draw(); centerTab(); scrollTo({ top: 0, behavior: "instant" }); }
   const route = () => show(location.hash.slice(1));
 
   // ---------- সিঙ্কের অবস্থা ----------
@@ -211,12 +217,12 @@
   }
 
   let timer;
-  function toast(msg, undo) {
+  function toast(msg, undo, ms) {
     $("toast").innerHTML = `<span>${esc(msg)}</span>` + (undo ? '<button type="button">ফেরান</button>' : "");
     if (undo) $("toast").querySelector("button").onclick = () => { undo(); $("toast").classList.remove("on"); };
     $("toast").classList.add("on");
     clearTimeout(timer);
-    timer = setTimeout(() => $("toast").classList.remove("on"), undo ? 7000 : 1800);
+    timer = setTimeout(() => $("toast").classList.remove("on"), ms || (undo ? 7000 : 1800));
   }
   async function copy(text) {
     try { await navigator.clipboard.writeText(text); return true; } catch { /* পুরনো পদ্ধতি */ }
@@ -253,7 +259,7 @@
   dlg.addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) dlg.querySelector("form .main")?.click(); });
   dlg.addEventListener("click", e => { if (e.target === dlg) tryClose(); });
   // Android-এর Back বোতাম
-  window.appBack = () => { if (sideOpen()) { $("side").hidePopover(); return true; } if (dlg.open) { tryClose(); return true; } if (edit) { edit = false; draw(); return true; } return false; };
+  window.appBack = () => { if (sideOpen()) { $("side").hidePopover(); return true; } if (dlg.open) { tryClose(); return true; } if (ed) { finish(); return true; } if (edit) { edit = false; draw(); return true; } return false; };
 
   const field = ([k, label, rows], v = "") => `<label>${esc(label)}${rows ? `<textarea name="${k}" rows="${rows}">${esc(v)}</textarea>` : `<input name="${k}" value="${esc(v)}" autocomplete="off">`}</label>`;
   const options = (o, v) => Object.entries(o).map(([k, n]) => `<option value="${esc(k)}"${k === v ? " selected" : ""}>${esc(n)}</option>`).join("");
@@ -275,6 +281,7 @@
     return before ? mid(l[i - 1], l[i]) : mid(l[i], l[i + 1]);
   }
   function commit(list, msg) {
+    finish(true);
     const old = Store.change(list);
     draw();
     toast(msg, () => { Store.change(old); draw(); toast("আগের মতো হয়েছে"); });
@@ -399,8 +406,213 @@
     dlg.querySelector("input").focus();
   }
 
+  // ---------- লেখার জায়গাতেই এডিট ----------
+  // ডাবল ক্লিক করলে ওই লেখাটাই লেখার ঘর হয়ে যায়। থামলেই জমা হয় (saveNow), বাইরে চাপলে শেষ (finish)।
+  // ed = {id, kind, box, draft, orig, at, dirty, t}; draft থাকলে node এখনো তৈরি হয়নি, কিছু লিখলে তবেই হয়।
+  let ed = null, stale = false, down = false;
+  const fields = e => e.box.matches("[data-f]") ? [e.box] : [...e.box.querySelectorAll("[data-f]")];
+  const textOf = el => {
+    let s = "";
+    for (const c of el.childNodes) {
+      if (c.nodeType === 3) s += c.data;
+      else if (c.tagName === "BR") s += "\n";
+      else { const t = textOf(c); s += c.tagName === "B" && t.trim() ? `**${t}**` : (/^(DIV|P)$/.test(c.tagName) && s ? "\n" : "") + t; }
+    }
+    return s;
+  };
+  const val = el => textOf(el).replace(/\u00a0/g, " ").trim();
+  const baseData = e => { const n = Store.nodes.get(e.id); return n && !n.del ? n.data : e.draft?.data ?? e.orig.data; };
+  /** পর্দায় যা লেখা আছে তা থেকে node-এর data */
+  function build(e) {
+    const d = baseData(e), m = {}, many = {};
+    for (const el of fields(e)) {
+      const [k, , sub] = el.dataset.f.split("."), v = val(el);
+      if (k === "p") { if (sub === "0") (many.p ??= []).push([v, ""]); else many.p.at(-1)[1] = v; }
+      else if (el.dataset.f.includes(".")) (many[k] ??= []).push(v);
+      else m[k] = v;
+    }
+    const full = l => (l || []).filter(Boolean);
+    if (e.kind !== "item") {
+      const out = { ...d };
+      for (const k in m) out[k] = m[k].replace(/\s+/g, " ");
+      if (many.virtue) { out.virtue = full(many.virtue); if (!out.virtue.length) delete out.virtue; }
+      return out;
+    }
+    switch (typeOf(d)) {
+      case "text": return m.s;
+      case "head": return { h: m.h };
+      case "row": return many.c;
+      case "img": return { ...d, cap: m.cap };
+      case "fact": return { k: m.k, v: full(many.v) };
+      case "card": return { name: m.name, pairs: many.p.filter(p => p[0] || p[1]) };
+      default: { const out = { ...d, ...m }; for (const k in m) if (!m[k]) delete out[k]; if (out.t === undefined) out.t = ""; return out; }
+    }
+  }
+  function blank(e, d) {
+    if (e.kind !== "item") return !d.title;
+    return { text: () => !d, head: () => !d.h, row: () => !d.some(Boolean), img: () => false, fact: () => !d.k && !d.v.length,
+      card: () => !d.name && !d.pairs.some(p => p[1]), verse: () => !d.t && !d.m && !d.r }[typeOf(baseData(e))]();
+  }
+  function saveNow() {
+    if (!ed?.dirty) return;
+    clearTimeout(ed.t); ed.dirty = false;
+    const data = build(ed), cur = Store.nodes.get(ed.id);
+    if (blank(ed, data) || (cur && !cur.del && JSON.stringify(cur.data) === JSON.stringify(data))) return;
+    // একবার লেখার মধ্যে বারবার জমা হলেও "আগের লেখা"-য় একটাই থাকে; মাঝে অন্য ডিভাইসের বদল এলে সেটাও রাখে
+    Store.change([cur ? { id: ed.id, data, del: 0 } : { ...ed.draft, data }], !(cur && cur.at === ed.at));
+    ed.at = Store.nodes.get(ed.id).at; ed.changed = true;
+  }
+  function finish(quiet) {
+    if (!ed) return;
+    saveNow();
+    const e = ed, empty = blank(e, build(e)), cur = Store.nodes.get(e.id);
+    ed = null; stale = true;
+    fields(e).forEach(el => el.removeAttribute("contenteditable"));
+    $("pen").hidden = true; document.body.classList.remove("writing");
+    const undo = () => { Store.change([e.orig]); draw(); toast("আগের মতো হয়েছে"); };
+    if (empty && e.kind !== "item") { if (e.changed) Store.change([e.orig]); toast("এটা খালি রাখা যায় না, আগেরটাই আছে"); }
+    else if (empty) { if (cur && !cur.del) { Store.change([{ id: e.id, del: 1 }]); if (!e.draft) toast("মোছা হয়েছে", undo); } }
+    else if (e.changed && !quiet) toast("সেভ হয়েছে", undo);
+    // যে চাপে লেখা শেষ হলো সেই চাপটা আগে কাজ করুক, তারপর নতুন করে আঁকা
+    const later = () => setTimeout(() => { if (stale) draw(); });
+    if (down) addEventListener("pointerup", later, { once: true }); else later();
+  }
+  function caret(el, pt) {
+    el.focus({ preventScroll: !!pt });
+    let r = null;
+    if (pt && document.caretPositionFromPoint) { const p = document.caretPositionFromPoint(pt.x, pt.y); if (p) { r = document.createRange(); r.setStart(p.offsetNode, p.offset); } }
+    else if (pt) r = document.caretRangeFromPoint?.(pt.x, pt.y);
+    if (!r || !el.contains(r.startContainer)) { r = document.createRange(); r.selectNodeContents(el); r.collapse(false); }
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    if (!pt) el.scrollIntoView({ block: "nearest" });
+  }
+  const canType = el => { try { el.contentEditable = "plaintext-only"; } catch { el.contentEditable = "true"; } };
+  const html = (node, kind, n) => { raw = true; try { return item(node, kind, n); } finally { raw = false; } };
+  const made = h => { const t = document.createElement("template"); t.innerHTML = h; return t.content.firstElementChild; };
+  function begin(e, f, pt) {
+    ed = e;
+    const fs = fields(e);
+    fs.forEach(canType);
+    $("pen").hidden = false; document.body.classList.add("writing");
+    $("pen").querySelectorAll("[data-only]").forEach(b => b.hidden = e.kind !== "item");
+    $("toast").classList.remove("on");
+    caret(fs.find(x => x.dataset.f === f) || fs.find(x => x.dataset.f !== "n") || fs[0], pt);
+    pen();
+  }
+  /** id-র f ঘরে লেখা শুরু; f না দিলে প্রথম ঘরে */
+  function start(id, f, pt) {
+    finish(true); if (stale) draw();
+    const el = [...$("page").querySelectorAll("[data-f]")].find(x => x.dataset.n === id && (!f || x.dataset.f === f)), n = Store.nodes.get(id);
+    const li = !el && document.querySelector(`#main li[data-id="${CSS.escape(id)}"]`);
+    if (!el && !li) return;
+    const kind = id === "app-home" ? "hero" : n.type;
+    const orig = n ? { id, parent: n.parent, pos: n.pos, data: n.data, del: n.del } : { id, del: 1 };
+    const e = { id, kind, orig, draft: null };
+    if (kind === "item") {
+      const old = li || el.closest("li"), box = made(html(n, Store.nodes.get(n.parent).data.kind, Store.children(n.parent).findIndex(x => x.id === id)));
+      old.replaceWith(box); e.box = box;
+    } else if (kind === "section" && f?.startsWith("virtue")) {
+      e.box = el.closest(".virtue");
+      fields(e).forEach((x, i) => { raw = true; x.innerHTML = rich(n.data.virtue[i]); raw = false; });
+    } else {
+      if (kind === "hero") e.draft = { id, parent: "app", type: "app", del: 0, data: hero() };
+      e.box = el; el.textContent = (kind === "hero" ? hero() : n.data)[el.dataset.f];
+      if (kind === "hero") { e.box = el.parentElement; fields(e).forEach(x => { x.textContent = hero()[x.dataset.f]; }); }
+    }
+    begin(e, f, pt);
+  }
+  /** নতুন লেখা, ref-এর মতো একই ধরনের। at = {parent, ref, before} */
+  function startNew(at) {
+    finish(true); if (stale) draw();
+    const sec = Store.nodes.get(at.parent), box = $(at.parent), list = box?.querySelector(":scope > ul, :scope > ol");
+    if (query || !list) return editItem(null, at);
+    if (box.tagName === "DETAILS") { opened.add(box.id); box.open = true; }
+    const l = Store.children(at.parent), ref = Store.nodes.get(at.ref) || l.at(-1), type = ref ? typeOf(ref.data) : "";
+    const like = type && type !== "head" && type !== "img" ? type : DEFAULT_TYPE[sec.data.kind] || "text", same = like === type;
+    const num = same && like === "verse" && ref === l.at(-1) && String(ref.data.n || "").replace(/[০-৯]/g, c => "০১২৩৪৫৬৭৮৯".indexOf(c));
+    const data = { text: () => "", verse: () => ({ ...(/^\d+$/.test(num) ? { n: bn(+num + 1) } : {}), t: "" }), fact: () => ({ k: "", v: [""] }),
+      row: () => (same ? ref.data : ["", ""]).map(() => ""), card: () => ({ name: "", pairs: same && ref.data.pairs.length ? ref.data.pairs.map(p => [p[0], ""]) : [["", ""]] }) }[like]();
+    const draft = { id: Store.newId(), parent: at.parent, type: "item", pos: place(at.parent, at.ref, at.before), data, del: 0 };
+    const li = made(html(draft, sec.data.kind, l.length)), by = at.ref && list.querySelector(`[data-id="${CSS.escape(at.ref)}"]`);
+    if (by) by[at.before ? "before" : "after"](li); else list.append(li);
+    begin({ id: draft.id, kind: "item", box: li, draft, orig: { id: draft.id, del: 1 } });
+  }
+  const below = () => ed.kind === "item" && Store.nodes.get(ed.id) ? { parent: Store.nodes.get(ed.id).parent, ref: ed.id } : null;
+  function newBelow() {
+    saveNow();
+    const at = below();
+    if (!at || blank(ed, build(ed))) return finish();   // খালি ঘরে আবার Enter মানে শেষ
+    startNew(at);
+  }
+  /** Enter: পরের ঘর, শেষ ঘরে থাকলে নিচে নতুন লেখা */
+  function enter(el) {
+    const fs = fields(ed), i = fs.indexOf(el), f = el.dataset.f;
+    const next = fs.slice(i + 1).find(x => x.dataset.f !== "r");
+    if (next) return caret(next);
+    const more = val(el) && (f.startsWith("v.") || f.startsWith("virtue.") ? el : f.startsWith("p.") ? el.parentElement : null);
+    if (more) {
+      const c = more.cloneNode(true), xs = c.matches("[data-f]") ? [c] : [...c.querySelectorAll("[data-f]")];
+      if (f.startsWith("p.") && xs.length < 2) return newBelow();
+      xs.forEach(x => { x.textContent = ""; });
+      more.after(c); return caret(xs[0]);
+    }
+    ed.kind === "item" ? newBelow() : finish();
+  }
+  function typed() { if (!ed) return; ed.dirty = true; clearTimeout(ed.t); ed.t = setTimeout(saveNow, 500); }
+  function newline() { document.execCommand("insertLineBreak"); typed(); }
+  function color() {
+    const s = getSelection(), r = s.rangeCount && s.getRangeAt(0), el = document.activeElement;
+    if (!r || r.collapsed || !el.contains(r.commonAncestorContainer)) return toast("আগে লেখার কিছু অংশ বাছুন");
+    const c = r.commonAncestorContainer, inB = (c.nodeType === 1 ? c : c.parentElement).closest("b");
+    if (inB && el.contains(inB)) inB.replaceWith(...inB.childNodes);
+    else {
+      const b = document.createElement("b"); b.append(r.extractContents());
+      b.querySelectorAll("b").forEach(x => x.replaceWith(...x.childNodes));
+      r.insertNode(b); el.querySelectorAll("b").forEach(x => { if (!x.textContent) x.remove(); });
+    }
+    typed();
+  }
+  const PEN = {
+    done: () => finish(), new: newBelow, line: newline, color,
+    del: () => { const e = ed; ed.dirty = false; clearTimeout(ed.t); const n = Store.nodes.get(e.id); ed = null; stale = true; $("pen").hidden = true; document.body.classList.remove("writing");
+      if (n && !n.del) { Store.change([{ id: e.id, del: 1 }]); toast("মোছা হয়েছে", () => { Store.change([e.draft ? { id: e.id, del: 0 } : e.orig]); draw(); toast("আগের মতো হয়েছে"); }); } draw(); },
+    more: () => { const e = ed, at = e.draft && { parent: e.draft.parent }; finish(true); draw(); const n = Store.nodes.get(e.id);
+      if (e.kind === "hero") editHero(); else if (n && !n.del) editNode(n); else editItem(null, at); }
+  };
+  // ফোনের কীবোর্ড উঠলে বোতামগুলো তার ঠিক উপরে বসে
+  function pen() {
+    const v = window.visualViewport; if (!v || $("pen").hidden) return;
+    const up = Math.max(0, document.documentElement.clientHeight - v.height - v.offsetTop);
+    $("pen").style.setProperty("--up", up + "px"); $("pen").classList.toggle("kb", up > 80);
+  }
+  for (const k of ["resize", "scroll"]) window.visualViewport?.addEventListener(k, pen);
+  $("pen").addEventListener("mousedown", e => e.preventDefault());   // লেখার ঘর থেকে কার্সর যেন না সরে
+  $("pen").addEventListener("click", e => { const b = e.target.closest("[data-pen]"); if (b && ed) PEN[b.dataset.pen](); });
+  addEventListener("pointerdown", () => { down = true; }, true);
+  for (const k of ["pointerup", "pointercancel"]) addEventListener(k, () => { down = false; }, true);
+  $("page").addEventListener("input", e => { if (ed?.box.contains(e.target)) { if (!e.target.textContent && e.target.childElementCount < 2) e.target.textContent = ""; typed(); } });
+  $("page").addEventListener("focusout", e => {
+    if (!ed || ed.box.contains(e.relatedTarget) || !ed.box.contains(e.target)) return;
+    if (document.hasFocus()) finish(); else saveNow();   // অন্য অ্যাপে গেলে লেখা চলতেই থাকে
+  });
+  $("page").addEventListener("keydown", e => {
+    if (!ed?.box.contains(e.target) || e.isComposing || e.keyCode === 229) return;
+    if (e.key === "Enter") { e.preventDefault(); if (e.ctrlKey || e.metaKey) newBelow(); else if (e.shiftKey) newline(); else enter(e.target); }
+    else if (e.key === "Escape") { e.preventDefault(); finish(); }
+    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") { e.preventDefault(); color(); }
+    else if (e.key === "Tab") {
+      const all = [...$("page").querySelectorAll("[data-f]")].filter(x => x.offsetParent), to = all[all.indexOf(e.target) + (e.shiftKey ? -1 : 1)];
+      if (!to) return;
+      e.preventDefault();
+      if (ed.box.contains(to)) caret(to); else start(to.dataset.n, to.dataset.f);
+    }
+  });
+  const leave = () => { saveNow(); if (Store.pending().length) Store.sync(); };
+  document.addEventListener("visibilitychange", () => { if (document.hidden) leave(); });
+  addEventListener("pagehide", saveNow);
+
   const editNode = n => n.type === "tab" ? editTab(n) : n.type === "section" ? editSection(n) : editItem(n);
-  const addNear = (n, before) => n.type === "section" ? editSection(null, { ref: n.id, before }) : editItem(null, { parent: n.parent, ref: n.id, before });
+  const addNear = (n, before) => n.type === "section" ? editSection(null, { ref: n.id, before }) : startNew({ parent: n.parent, ref: n.id, before });
   function move(n, by) {
     const l = Store.children(n.parent), i = l.findIndex(x => x.id === n.id);
     if (!l[i + by]) return toast(by < 0 ? "এটা সবার উপরেই আছে" : "এটা সবার নিচেই আছে");
@@ -418,8 +630,8 @@
     const n = Store.nodes.get(id); if (!n) return;
     const l = Store.children(n.parent), i = l.findIndex(x => x.id === id);
     const acts = [
-      ["এডিট করুন", () => editNode(n)],
-      ...(n.type === "tab" ? [] : [["এর উপরে নতুন যোগ করুন", () => addNear(n, true)], ["এর নিচে নতুন যোগ করুন", () => addNear(n, false)]]),
+      [n.type === "item" ? "ধরন, ছবি বা জায়গা বদলান" : "এডিট করুন", () => editNode(n)],
+      ...(n.type === "tab" ? [] : [["এর উপরে নতুন যোগ করুন", () => { close(); addNear(n, true); }], ["এর নিচে নতুন যোগ করুন", () => { close(); addNear(n, false); }]]),
       ...(i > 0 ? [["উপরে সরান", () => move(n, -1)]] : []), ...(i < l.length - 1 ? [["নিচে সরান", () => move(n, 1)]] : []),
       ...(n.type === "item" ? [["কপি করুন", async () => { close(); toast(await copy(plain(n.data)) ? "কপি হয়েছে" : "কপি করা যায়নি"); }]] : []),
       ["মুছুন", () => del(n), "red"]
@@ -503,23 +715,38 @@
   const DO = {
     copy: async b => toast(await copy(plain(Store.nodes.get(b.closest("[data-id]").dataset.id).data)) ? "কপি হয়েছে" : "কপি করা যায়নি"),
     menu: b => menu(b.dataset.id),
-    editNow: b => editNode(at(b)), up: b => move(at(b), -1), down: b => move(at(b), 1), below: b => addNear(at(b), false), del: b => del(at(b)),
+    editNow: b => { const n = at(b); n.data.img ? editNode(n) : start(n.id); }, up: b => move(at(b), -1), down: b => move(at(b), 1), below: b => addNear(at(b), false), del: b => del(at(b)),
     hero: editHero,
-    add: b => editItem(null, { parent: b.dataset.id }),
+    add: b => startNew({ parent: b.dataset.id }),
     addSection: () => editSection(null), addTab: () => { if (sideOpen()) $("side").hidePopover(); editTab(null); }
   };
+  let tapped = null;
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-do]");
     if (b) { e.preventDefault(); return DO[b.dataset.do](b); }
-    // এডিট চালু থাকলে লেখায় চাপ দিলেই খোলে; লেখা বাছাই করার সময় নয়
-    if (!edit || !$("main").contains(e.target) || !getSelection().isCollapsed) return;
-    const li = e.target.closest("li[data-id]"), h = e.target.closest(".h h2");
-    if (li) editNode(at(li)); else if (h) editNode(Store.nodes.get(h.closest("section").id));
+    const t = e.target, sum = t.closest("summary");
+    // ভাঁজের শিরোনামে লেখার সময় স্পেস চাপলে ব্রাউজার নিজে একটা click পাঠায়, তাতে যেন ভাঁজ না বদলায়
+    if (ed && (ed.box.contains(t) || sum?.contains(ed.box))) { if (sum) e.preventDefault(); return; }
+    if (!$("page").contains(t) || t.closest("a, input, button")) { tapped = null; return; }
+    // ডাবল ক্লিক বা ডাবল ট্যাপে লেখা শুরু। প্রথম চাপে কোন লেখা ছিল সেটা মনে রাখে, কারণ মাঝে পাতা আবার আঁকা হতে পারে।
+    // এডিট চালু থাকলে এক চাপেই; লেখা বাছাই করার সময় নয়
+    const f = t.closest("[data-f]"), li = t.closest("li[data-id]");
+    const what = f ? [f.dataset.n, f.dataset.f] : li ? [li.dataset.id] : null, pt = { x: e.clientX, y: e.clientY };
+    const twice = tapped && e.timeStamp - tapped.at < 450 && Math.hypot(pt.x - tapped.x, pt.y - tapped.y) < 30;
+    const was = tapped?.open, go = twice ? tapped.what : edit && !sum && getSelection().isCollapsed ? what : null;
+    tapped = twice ? null : { what, at: e.timeStamp, open: sum?.parentElement.open, ...pt };
+    if (!go) return;
+    e.preventDefault();
+    if (sum) sum.parentElement.open = was;   // প্রথম চাপে ভাঁজ বদলেছিল, আগের মতো করে দেয়
+    const n = Store.nodes.get(go[0]);
+    if (n?.type === "item" && n.data.img && !go[1]) editNode(n); else start(...go, pt);
   });
+  // iPhone-এর Safari এটা না থাকলে সাধারণ লেখায় চাপ টের পায় না
+  $("page").addEventListener("click", () => {});
   $("main").addEventListener("toggle", e => { if (e.target.id) opened[e.target.open ? "add" : "delete"](e.target.id); }, true);
   $("q").addEventListener("input", e => { const q = norm(e.target.value.trim()); query = q.length > 1 ? q : ""; draw(); scrollTo({ top: 0, behavior: "instant" }); });
   $("menuBtn").addEventListener("click", main);
-  $("editBtn").addEventListener("click", () => { edit = !edit; draw(); });
+  $("editBtn").addEventListener("click", () => { finish(); edit = !edit; draw(); });
   $("sync").addEventListener("click", async () => { await Store.sync(); toast($("sync").title); });
   $("side").addEventListener("toggle", centerTab);
   $("jump").addEventListener("click", e => {
@@ -541,10 +768,19 @@
   resize(0); look(local.get("look") || "");
   Store.onState = status;
   Store.onData = draw;   // লেখার জানালা আলাদা <dialog>, তাই লেখার মাঝে আঁকলেও হারায় না
-  Store.start().then(() => { route(); status(); Store.sync(); });
+  Store.start().then(() => {
+    route(); status(); Store.sync();
+    if (!local.get("dbl")) { local.set("dbl", 1); toast("যেকোনো লেখায় ডাবল ক্লিক করলেই বদলানো যায়", null, 6000); }
+  });
 
   // আইফোন: পুরো পর্দা (খাঁজের জায়গা style.css ছাড়ে), আর ইন্টারনেট ছাড়া চলার জন্য sw.js
   if ("standalone" in navigator) document.querySelector("meta[name=viewport]").content += ",viewport-fit=cover";
   // লোকাল পরীক্ষায় জমা ফাইল যেন ঝামেলা না করে, তাই সেখানে শুধু ?sw দিলে চলে
-  if ("serviceWorker" in navigator && !IN_APP && (TEST ? location.search === "?sw" : location.protocol === "https:")) navigator.serviceWorker.register("sw.js").catch(() => {});
+  if ("serviceWorker" in navigator && !IN_APP && (TEST ? location.search === "?sw" : location.protocol === "https:")) {
+    const sw = navigator.serviceWorker, had = sw.controller;
+    sw.register("sw.js").then(r => document.addEventListener("visibilitychange", () => { if (!document.hidden) r.update().catch(() => {}); })).catch(() => {});
+    // নতুন ভার্সন এলে নিজে থেকেই খুলে যায়; লেখার মাঝে হলে লেখা শেষ হওয়া পর্যন্ত থামে
+    const fresh = () => ed || dlg.open ? setTimeout(fresh, 2000) : location.reload();
+    if (had) sw.addEventListener("controllerchange", fresh, { once: true });
+  }
 }

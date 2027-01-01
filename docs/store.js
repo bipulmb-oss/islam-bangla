@@ -1,7 +1,7 @@
 // ডেটা আর সিঙ্ক। প্রতিটা পাতা, অংশ, লেখা একেকটা node: {id, parent, type, pos, data, del, at, dirty}
 // সব বদল আগে এই ডিভাইসে (IndexedDB) জমা হয়, তারপর GitHub-এর "data" শাখার state.json-এ যায়।
 // state.json-এ শুধু বদলানো node থাকে (at > 0); শুরুর লেখা (data.js) সব অ্যাপের ভেতরেই আছে। ছবি আলাদা ফাইলে: img/<নাম>.jpg
-const APP = { code: 5, name: "2.3" };
+const APP = { code: 6, name: "2.4" };
 const IN_APP = location.hostname === "appassets.androidplatform.net";
 const TEST = location.hostname.endsWith("localhost");   // phone.localhost = পরীক্ষার দ্বিতীয় ডিভাইস
 const REPO = "bipulmb-oss/islam-bangla";
@@ -11,7 +11,7 @@ const VERSION_URL = TEST ? "/app-version.json" : `https://raw.githubusercontent.
 const Store = (() => {
   const nodes = new Map(), imgs = new Map();
   let kids = null, db = null, token = "", etag = "", sha = "", hist = [], unsent = [];
-  let busy = false, again = false, timer = 0, last = 0;
+  let busy = false, again = false, timer = 0, last = 0, pushed = 0;
   const S = { state: "start", error: "", update: null, onData() {}, onState() {}, get token() { return token; } };
 
   const req = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
@@ -51,21 +51,22 @@ const Store = (() => {
     hist = [...all.values()].sort((a, b) => b.saved - a.saved).slice(0, 100);
   }
 
-  /** এক বা একাধিক node বদলায়: [{id, ...বদল}]। আগের অবস্থা ফেরত দেয় (Undo-র জন্য)। */
-  function change(list) {
+  /** এক বা একাধিক node বদলায়: [{id, ...বদল}]। আগের অবস্থা ফেরত দেয় (Undo-র জন্য)। log = false দিলে hist-এ রাখে না। */
+  function change(list, log = true) {
     const before = [], after = [];
     for (const c of list) {
       const old = nodes.get(c.id);
       before.push(old ? { id: old.id, parent: old.parent, pos: old.pos, data: old.data, del: old.del } : { id: c.id, del: 1 });
       const n = { parent: "", type: "item", pos: 0, data: {}, del: 0, ...old, ...c, dirty: 1 };
       n.at = Math.max(Date.now(), (old?.at || 0) + 1);
-      if (old) remember({ ...bare(old), saved: n.at });
+      if (old && log) remember({ ...bare(old), saved: n.at });
       nodes.set(n.id, n); after.push(n);
     }
     kids = null;
     save(after, { hist }).catch(noSave);
     S.onState();
-    clearTimeout(timer); timer = setTimeout(sync, 4000);   // পরপর কয়েকটা বদল একসাথে যায়
+    clearTimeout(timer); // পরপর কয়েকটা বদল একসাথে যায়; দুবার পাঠানোর মাঝে অন্তত ৮ সেকেন্ড, নইলে GitHub আটকে দেয় (ঘণ্টায় ৫০০)
+    timer = setTimeout(sync, Math.max(2000, pushed + 8000 - Date.now()));
     return before;
   }
   function addImg(url) {
@@ -133,6 +134,7 @@ const Store = (() => {
       unsent = unsent.filter(x => x !== name); await save([], { unsent });
     }
     for (let i = 0; pending().length; i++) {
+      pushed = Date.now();
       const sent = pending().map(n => [n.id, n.at]);
       const text = JSON.stringify({ v: 1, nodes: [...nodes.values()].filter(n => n.at).map(bare), hist });
       try { sha = (await (await put("state.json", await b64(text), "লেখা বদল", sha)).json()).content.sha; }
@@ -184,8 +186,8 @@ const Store = (() => {
     } catch { db = null; S.error = "এই ডিভাইসে লেখা জমা রাখা যাচ্ছে না।"; }
     for (const n of SEED) if (!nodes.has(n.id)) nodes.set(n.id, { ...n, del: 0, at: 0 });
     // চাবি ছাড়া GitHub ঘণ্টায় ৬০ বারের বেশি উত্তর দেয় না
-    const auto = () => { if (!document.hidden && Date.now() - last > (token ? 19000 : 180000)) sync(); };
-    setInterval(auto, 20000);
+    const auto = () => { if (!document.hidden && Date.now() - last > (token ? 7500 : 180000)) sync(); };
+    setInterval(auto, 8000);
     addEventListener("online", sync);
     document.addEventListener("visibilitychange", auto);
     checkVersion();
