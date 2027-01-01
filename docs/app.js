@@ -11,6 +11,8 @@
   };
   const svg = d => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${d}</svg>`;
   const copyBtn = `<button class="copy" type="button" data-do="copy" aria-label="কপি করুন">${svg('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V4h11v1"/>')}</button>`;
+  const quick = id => `<span class="quick" data-id="${esc(id)}">` + [["editNow", "এডিট করুন", '<path d="M4 20l1-4L16 5l3 3L8 19z"/>'], ["up", "উপরে সরান", '<path d="M12 19V5M6 11l6-6 6 6"/>'], ["down", "নিচে সরান", '<path d="M12 5v14M6 13l6 6 6-6"/>'],
+    ["below", "এর নিচে নতুন যোগ করুন", '<path d="M12 5v14M5 12h14"/>'], ["del", "মুছুন", '<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/>']].map(([a, n, d]) => `<button type="button" data-do="${a}" title="${n}" aria-label="${n}">${svg(d)}</button>`).join("") + "</span>";
   const dots = (id, what) => `<button class="copy more" type="button" data-do="menu" data-id="${esc(id)}" aria-label="${what} বদলান">${svg('<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>')}</button>`;
 
   // পাতার আইকন। ইউজার পাতা বদলানোর সময় বেছে নিতে পারেন (data.icon), না নিলে HOME_ICONS
@@ -80,7 +82,7 @@
   const safeImg = s => /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s) ? s : "";
 
   function item(node, kind, n) {
-    const d = node.data, type = typeOf(d), btn = edit ? dots(node.id, "লেখা") : copyBtn;
+    const d = node.data, type = typeOf(d), btn = edit ? (kind === "chips" || kind === "steps" || type === "card" ? "" : quick(node.id)) + dots(node.id, "লেখা") : copyBtn;
     const li = (cls, body) => `<li class="${cls}" data-id="${esc(node.id)}">${body}</li>`;
     if (type === "card") return li("card w" + n % 5, `<h3>${rich(d.name)}</h3>${btn}<dl>${d.pairs.map(([a, b]) => `<div>${a ? `<dt>${rich(a)}</dt>` : ""}<dd>${rich(b)}</dd></div>`).join("")}</dl>`);
     if (type === "text" && (kind === "chips" || kind === "steps")) return li("chip", rich(d) + (edit ? btn : ""));
@@ -113,12 +115,17 @@
 
   const tabs = () => Store.children("");
   const total = t => Store.children(t.id).reduce((a, x) => a + Store.children(x.id).length, 0);
+  // হোমের লেখা আর অ্যাপের নামও বদলানো যায়; বদলালে "app-home" নামের node হয়
+  const HERO = { title: "আসসালামু আলাইকুম", ar: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", name: "ইসলাম" };
+  const hero = () => { const n = Store.nodes.get("app-home"); return n && !n.del ? n.data : HERO; };
   function home(all) {
+    $("greet").textContent = hero().title; $("ar").textContent = hero().ar; $("ar").hidden = !hero().ar;
+    $("heroEdit").hidden = !edit;
     $("today").textContent = new Date().toLocaleDateString("bn-BD", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
     const last = all.find(t => t.id === local.get("last"));
     $("resume").hidden = !last;
     if (last) { $("resume").href = "#" + last.id; $("resume").textContent = `পড়া চালিয়ে যান: ${nfc(last.data.title)}`; }
-    $("cards").innerHTML = all.map(t => `<a class="tile" href="#${esc(t.id)}"><span class="ico">${icon(iconOf(t))}</span><strong>${esc(nfc(t.data.title))}</strong><small>${bn(Store.children(t.id).length)}টি অংশ, ${bn(total(t))}টি লেখা</small></a>`).join("") +
+    $("cards").innerHTML = all.map(t => `<div class="cell"><a class="tile" href="#${esc(t.id)}"><span class="ico">${icon(iconOf(t))}</span><strong>${esc(nfc(t.data.title))}</strong><small>${bn(Store.children(t.id).length)}টি অংশ, ${bn(total(t))}টি লেখা</small></a>${edit ? dots(t.id, "পাতা") : ""}</div>`).join("") +
       (edit ? '<button class="tile new" type="button" data-do="addTab">+ নতুন পাতা</button>' : "");
   }
   function draw() {
@@ -132,12 +139,14 @@
         if (rows.length || (!query && edit)) found.push([s, rows, t.data.title]);
       }
     const count = found.reduce((a, f) => a + f[1].length, 0);
+    $("name").textContent = hero().name;
+    $("tip").hidden = !edit;
     $("home").hidden = !isHome;
     if (isHome) home(all);
     $("head").hidden = isHome;
     $("title").textContent = query ? "খোঁজার ফল" : cur ? nfc(cur.data.title) : "";
     $("stats").textContent = `${bn(found.length)}টি অংশ, ${bn(count)}টি লেখা`;
-    document.title = cur ? `${cur.data.title} | ইসলাম` : "ইসলাম";
+    document.title = cur ? `${cur.data.title} | ${hero().name}` : hero().name;
     $("main").innerHTML = found.map(f => section(...f)).join("") +
       (edit && !query && cur ? '<button class="add big" type="button" data-do="addSection">+ নতুন অংশ যোগ করুন</button>' : "");
     const jump = !query && found.length > 1;
@@ -241,6 +250,7 @@
   }
   dlg.addEventListener("cancel", e => { e.preventDefault(); tryClose(); });
   dlg.addEventListener("input", () => { dirtyForm = true; });
+  dlg.addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) dlg.querySelector("form .main")?.click(); });
   dlg.addEventListener("click", e => { if (e.target === dlg) tryClose(); });
   // Android-এর Back বোতাম
   window.appBack = () => { if (sideOpen()) { $("side").hidePopover(); return true; } if (dlg.open) { tryClose(); return true; } if (edit) { edit = false; draw(); return true; } return false; };
@@ -252,7 +262,7 @@
     const form = dlg.querySelector("form"), err = dlg.querySelector(".err"), btn = form.querySelector(".main");
     form.onsubmit = async e => {
       e.preventDefault(); err.textContent = ""; btn.disabled = true;
-      try { await fn(Object.fromEntries(new FormData(form))); } catch (x) { err.textContent = x.message; }
+      try { await fn(Object.fromEntries(new FormData(form)), e.submitter); } catch (x) { err.textContent = x.message; }
       btn.disabled = false;
     };
   }
@@ -300,9 +310,15 @@
     let type = node ? typeOf(node.data) : DEFAULT_TYPE[kind] || "text", img = node ? Store.img(node.data.img) : "", picked = false;
     const where = {};
     for (const t of tabs()) for (const s of Store.children(t.id)) where[s.id] = `${t.data.title} › ${s.data.title}`;
-    open(node ? "লেখা বদলান" : "নতুন লেখা", `<form><label>ধরন<select name="type">${options(Object.fromEntries(Object.entries(TYPES).map(([k, t]) => [k, t.name])), type)}</select></label>
-      <div id="fields"></div>${node ? `<label>কোন অংশে থাকবে<select name="parent">${options(where, node.parent)}</select></label>` : ""}${save}</form>`);
+    open(node ? "লেখা বদলান" : "নতুন লেখা", `<form><fieldset class="types"><legend>ধরন</legend>${Object.entries(TYPES).map(([k, t]) => `<label><input type="radio" name="type" value="${k}"${k === type ? " checked" : ""}>${t.name}</label>`).join("")}</fieldset>
+      <div id="fields"></div><div id="look"></div>${node ? `<label>কোন অংশে থাকবে<select name="parent">${options(where, node.parent)}</select></label>` : ""}${node ? save : save.replace("</button>", '</button><button id="more">সেভ করে আরেকটা</button>')}</form>`);
     const box = $("fields");
+    // লিখতে লিখতেই নিচে দেখা যায় অ্যাপে কেমন দেখাবে
+    const sample = () => {
+      const f = Object.fromEntries(new FormData(dlg.querySelector("form")));
+      const any = type !== "img" && TYPES[type].fields.some(([k]) => f[k]?.trim());
+      $("look").innerHTML = any ? `<h3>যেমন দেখাবে</h3><ul class="${esc(kind)}">${item({ id: "", data: TYPES[type].from(f) }, kind, 0)}</ul>` : "";
+    };
     const fill = v => {
       box.innerHTML = (type === "img" ? `<label class="file">ছবি বাছুন<input type="file" id="pick" accept="image/*"></label><img id="prev" alt="" ${img ? `src="${safeImg(img)}"` : "hidden"}>` : "") +
         TYPES[type].fields.map(f => field(f, v[f[0]] ?? "")).join("") +
@@ -318,19 +334,22 @@
         const a = last.selectionStart, b = last.selectionEnd, v = last.value;
         if (a === b) return toast("আগে লেখার কিছু অংশ বাছুন");
         const s = v.slice(a, b), put = s.includes("**") ? s.replaceAll("**", "") : `**${s}**`;
-        last.value = v.slice(0, a) + put + v.slice(b); last.focus(); last.setSelectionRange(a, a + put.length); dirtyForm = true;
+        last.value = v.slice(0, a) + put + v.slice(b); last.focus(); last.setSelectionRange(a, a + put.length); dirtyForm = true; sample();
       };
+      sample();
     };
     fill(node ? TYPES[type].to(node.data) : {});
-    dlg.querySelector("[name=type]").onchange = e => {
+    box.oninput = sample;
+    dlg.querySelector(".types").onchange = e => {
       // ধরন বদলালে লেখা যেন না হারায়
       const old = Object.fromEntries(new FormData(dlg.querySelector("form")));
       const all = TYPES[type].fields.map(f => old[f[0]]).filter(Boolean).join("\n");
       type = e.target.value;
       const keep = TYPES[type].fields, big = keep.find(f => f[2]) || keep[0];
       fill({ [big[0]]: all });
+      dirtyForm = true;
     };
-    submit(f => {
+    submit((f, by) => {
       for (const k in f) if (typeof f[k] === "string") f[k] = f[k].trim();
       if (type === "img") { if (!picked && !node?.data.img) throw new Error("আগে একটা ছবি বাছুন।"); f.img = picked ? Store.addImg(img) : node.data.img; }
       else if (!TYPES[type].fields.some(([k]) => f[k])) throw new Error("কিছু লিখুন।");
@@ -345,6 +364,7 @@
         commit([{ id, parent: at.parent, type: "item", pos: place(at.parent, at.ref, at.before), data }], "যোগ হয়েছে");
       }
       if (!node || f.parent === node.parent) reveal(id);
+      if (by?.id === "more") editItem(null, { parent: at.parent, ref: id });
     });
     if (!node) box.querySelector("textarea,input")?.focus();
   }
@@ -379,32 +399,42 @@
     dlg.querySelector("input").focus();
   }
 
+  const editNode = n => n.type === "tab" ? editTab(n) : n.type === "section" ? editSection(n) : editItem(n);
+  const addNear = (n, before) => n.type === "section" ? editSection(null, { ref: n.id, before }) : editItem(null, { parent: n.parent, ref: n.id, before });
+  function move(n, by) {
+    const l = Store.children(n.parent), i = l.findIndex(x => x.id === n.id);
+    if (!l[i + by]) return toast(by < 0 ? "এটা সবার উপরেই আছে" : "এটা সবার নিচেই আছে");
+    const pos = by < 0 ? mid(l[i - 2], l[i - 1]) : mid(l[i + 1], l[i + 2]);
+    close(); commit([{ id: n.id, pos }], "সরানো হয়েছে"); if (n.type === "tab") centerTab(); else reveal(n.id);
+  }
+  function del(n) {
+    const count = n.type === "item" ? 0 : Store.children(n.id).length, tabToo = n.type === "tab";
+    const go = () => { close(); commit([{ id: n.id, del: 1 }], "মোছা হয়েছে"); if (tabToo) route(); };
+    if (!count) return go();
+    open(`${tabToo ? "পাতা" : "অংশ"} মুছবেন?`, `<p>“${esc(n.data.title)}”-এর ভেতরে ${bn(count)}টি ${tabToo ? "অংশ" : "লেখা"} আছে, সব একসাথে মুছে যাবে। পরে “আগের লেখা” থেকে ফেরানো যাবে।</p><div class="acts"><button type="button" class="red">মুছুন</button><button type="button" data-close>বাতিল</button></div>`);
+    dlg.querySelector(".red").onclick = go;
+  }
   function menu(id) {
     const n = Store.nodes.get(id); if (!n) return;
-    const l = Store.children(n.parent), i = l.findIndex(x => x.id === id), what = { tab: "পাতা", section: "অংশ", item: "লেখা" }[n.type];
-    const side = ["উপরে সরান", "নিচে সরান"];
+    const l = Store.children(n.parent), i = l.findIndex(x => x.id === id);
     const acts = [
-      ["এডিট করুন", () => n.type === "tab" ? editTab(n) : n.type === "section" ? editSection(n) : editItem(n)],
-      ...(n.type === "tab" ? [] : [["এর উপরে নতুন যোগ করুন", () => add(true)], ["এর নিচে নতুন যোগ করুন", () => add(false)]]),
-      ...(i > 0 ? [[side[0], () => move(-1)]] : []), ...(i < l.length - 1 ? [[side[1], () => move(1)]] : []),
+      ["এডিট করুন", () => editNode(n)],
+      ...(n.type === "tab" ? [] : [["এর উপরে নতুন যোগ করুন", () => addNear(n, true)], ["এর নিচে নতুন যোগ করুন", () => addNear(n, false)]]),
+      ...(i > 0 ? [["উপরে সরান", () => move(n, -1)]] : []), ...(i < l.length - 1 ? [["নিচে সরান", () => move(n, 1)]] : []),
       ...(n.type === "item" ? [["কপি করুন", async () => { close(); toast(await copy(plain(n.data)) ? "কপি হয়েছে" : "কপি করা যায়নি"); }]] : []),
-      ["মুছুন", del, "red"]
+      ["মুছুন", () => del(n), "red"]
     ];
-    const add = before => n.type === "section" ? editSection(null, { ref: id, before }) : editItem(null, { parent: n.parent, ref: id, before });
-    function move(by) {
-      const pos = by < 0 ? mid(l[i - 2], l[i - 1]) : mid(l[i + 1], l[i + 2]);
-      close(); commit([{ id, pos }], "সরানো হয়েছে"); if (n.type === "tab") centerTab(); else reveal(id);
-    }
-    function del() {
-      const count = n.type === "tab" ? Store.children(id).length : n.type === "section" ? Store.children(id).length : 0;
-      const go = () => { close(); commit([{ id, del: 1 }], "মোছা হয়েছে"); if (n.type === "tab") route(); };
-      if (!count) return go();
-      open(`${what} মুছবেন?`, `<p>“${esc(n.data.title)}”-এর ভেতরে ${bn(count)}টি ${n.type === "tab" ? "অংশ" : "লেখা"} আছে, সব একসাথে মুছে যাবে। পরে “আগের লেখা” থেকে ফেরানো যাবে।</p><div class="acts"><button type="button" class="red">মুছুন</button><button type="button" data-close>বাতিল</button></div>`);
-      dlg.querySelector(".red").onclick = go;
-    }
     const name = n.type === "item" ? plain(n.data) || "ছবি" : n.data.title;
-    open(what, `<p class="peek">${esc(name.slice(0, 90))}</p><div class="list-acts">${acts.map(a => `<button type="button" class="${a[2] || ""}">${a[0]}</button>`).join("")}</div>`);
+    open({ tab: "পাতা", section: "অংশ", item: "লেখা" }[n.type], `<p class="peek">${esc(name.slice(0, 90))}</p><div class="list-acts">${acts.map(a => `<button type="button" class="${a[2] || ""}">${a[0]}</button>`).join("")}</div>`);
     dlg.querySelectorAll(".list-acts button").forEach((b, k) => b.onclick = acts[k][1]);
+  }
+  function editHero() {
+    const d = hero();
+    open("হোমের লেখা বদলান", `<form>${field(["ar", "আরবি লেখা (না দিলেও চলে)"], d.ar)}${field(["title", "বড় লেখা"], d.title)}${field(["name", "অ্যাপের ভেতরের নাম"], d.name)}${save}</form>`);
+    submit(f => {
+      if (!f.title.trim() || !f.name.trim()) throw new Error("বড় লেখা আর নাম দুটোই লিখুন।");
+      close(); commit([{ id: "app-home", parent: "app", type: "app", del: 0, data: { title: f.title.trim(), ar: f.ar.trim(), name: f.name.trim() } }], "সেভ হয়েছে");
+    });
   }
 
   // ---------- মেনু, সিঙ্ক চালু করা, আগের লেখা ----------
@@ -469,15 +499,22 @@
   }
 
   // ---------- চাপ ----------
+  const at = b => Store.nodes.get(b.closest("[data-id]").dataset.id);
   const DO = {
     copy: async b => toast(await copy(plain(Store.nodes.get(b.closest("[data-id]").dataset.id).data)) ? "কপি হয়েছে" : "কপি করা যায়নি"),
     menu: b => menu(b.dataset.id),
+    editNow: b => editNode(at(b)), up: b => move(at(b), -1), down: b => move(at(b), 1), below: b => addNear(at(b), false), del: b => del(at(b)),
+    hero: editHero,
     add: b => editItem(null, { parent: b.dataset.id }),
     addSection: () => editSection(null), addTab: () => { if (sideOpen()) $("side").hidePopover(); editTab(null); }
   };
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-do]");
-    if (b) { e.preventDefault(); DO[b.dataset.do](b); }
+    if (b) { e.preventDefault(); return DO[b.dataset.do](b); }
+    // এডিট চালু থাকলে লেখায় চাপ দিলেই খোলে; লেখা বাছাই করার সময় নয়
+    if (!edit || !$("main").contains(e.target) || !getSelection().isCollapsed) return;
+    const li = e.target.closest("li[data-id]"), h = e.target.closest(".h h2");
+    if (li) editNode(at(li)); else if (h) editNode(Store.nodes.get(h.closest("section").id));
   });
   $("main").addEventListener("toggle", e => { if (e.target.id) opened[e.target.open ? "add" : "delete"](e.target.id); }, true);
   $("q").addEventListener("input", e => { const q = norm(e.target.value.trim()); query = q.length > 1 ? q : ""; draw(); scrollTo({ top: 0, behavior: "instant" }); });

@@ -1,22 +1,25 @@
-@import url("https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@600;700&family=Noto+Sans+Bengali:wght@400;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Serif+Bengali:wght@600;700&family=Noto+Sans+Bengali:wght@400;600&display=swap");
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#f3f6f5, #0b1312);
-  --card: light-dark(#fff, #131e1c);
-  --ink: light-dark(#15211f, #e4ece9);
-  --soft: light-dark(#566864, #9bb0ab);
-  --line: light-dark(#dbe4e1, #233430);
-  --teal: light-dark(#0b665a, #6fcdb8);
-  --tint: light-dark(#e6f1ee, #1a2b28);
-  --mark: light-dark(#8f5200, #f0c078);
-  --gold: #f4c98a;
-  --head: "Anek Bangla", "Noto Sans Bengali", "Nirmala UI", sans-serif;
+  --bg: light-dark(#f4ecd9, #051512);
+  --card: light-dark(#fffbf0, #0a231e);
+  --ink: light-dark(#1d2b27, #f1e9d6);
+  --soft: light-dark(#5f6355, #b9bba4);
+  --line: light-dark(#dccb9f, #3c4a35);
+  --teal: light-dark(#0b5548, #e6c67e);
+  --tint: light-dark(#f3e8cb, #12342d);
+  --mark: light-dark(#8f3a12, #f3b37d);
+  --gold: #dcb667;
+  --green: #07302b;
+  --head: "Noto Serif Bengali", "Noto Sans Bengali", "Nirmala UI", serif;
+  --tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='84'%3E%3Cg fill='none' stroke='%23d9b668' stroke-width='1'%3E%3Cpath d='M84.0 42.0L71.7 54.3L71.7 71.7L54.3 71.7L42.0 84.0L29.7 71.7L12.3 71.7L12.3 54.3L0.0 42.0L12.3 29.7L12.3 12.3L29.7 12.3L42.0 0.0L54.3 12.3L71.7 12.3L71.7 29.7Z'/%3E%3Cpath d='M67.0 42.0L59.7 49.3L59.7 59.7L49.3 59.7L42.0 67.0L34.7 59.7L24.3 59.7L24.3 49.3L17.0 42.0L24.3 34.7L24.3 24.3L34.7 24.3L42.0 17.0L49.3 24.3L59.7 24.3L59.7 34.7Z'/%3E%3Cpath d='M0 0L12.3 12.3M84 0L71.7 12.3M0 84L12.3 71.7M84 84L71.7 71.7'/%3E%3C/g%3E%3C/svg%3E");
+  --medal: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M43.0 22.0L36.8 28.2L36.8 36.8L28.2 36.8L22.0 43.0L15.8 36.8L7.2 36.8L7.2 28.2L1.0 22.0L7.2 15.8L7.2 7.2L15.8 7.2L22.0 1.0L28.2 7.2L36.8 7.2L36.8 15.8Z' fill='none' stroke='%23b98f3e' stroke-width='1.6'/%3E%3Ccircle cx='22' cy='22' r='14.5' fill='none' stroke='%23b98f3e' stroke-opacity='.45'/%3E%3C/svg%3E");
   --fs: 17px;
 }
 * { box-sizing: border-box; min-width: 0; }
 html { scroll-padding-top: 88px; -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: var(--fs)/1.75 "Noto Sans Bengali", "Nirmala UI", sans-serif; overflow-x: clip; }
-h1, h2, h3, strong { word-spacing: .12em; font-family: var(--head); line-height: 1.3; margin: 0; }
+h1, h2, h3, strong { font-family: var(--head); line-height: 1.3; margin: 0; }
 ul, ol { list-style: none; margin: 0; padding: 0; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 3px solid #d98a1f; outline-offset: 2px; }
@@ -24,20 +27,26 @@ input, button { font: inherit; font-size: 16px; min-height: 44px; border-radius:
 button { cursor: pointer; padding: 0 14px; }
 button:hover { background: var(--tint); }
 
+/* আট কোণা তারার নকশা */
+.pattern { position: relative; isolation: isolate; background: var(--green); color: #f7eed9; }
+.pattern::after { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--tile); opacity: .17; pointer-events: none; }
+.hero, #head { border: 1px solid var(--gold); border-radius: 16px; outline: 1px solid #dcb66799; outline-offset: -8px; }
+
 /* পাতার তালিকা */
-#side { margin: 0; padding: 0; border: 0; inset: 0 auto 0 0; width: min(300px, 86vw); height: 100dvh; max-height: none; background: var(--card); color: var(--ink); flex-direction: column; }
+#side { margin: 0; padding: 0; border: 0; inset: 0 auto 0 0; width: min(300px, 86vw); height: 100dvh; max-height: none; background: var(--green); color: #f7eed9; flex-direction: column; }
+#side::after { opacity: .08; }
 #side:popover-open { display: flex; }
 #side::backdrop { background: #000a; }
 .brand { display: flex; align-items: center; gap: 12px; padding: 16px 20px; font: 700 25px/1.2 var(--head); color: inherit; text-decoration: none; }
 #tabs { flex: 1; overflow-y: auto; padding: 4px 12px 20px; display: flex; flex-direction: column; gap: 2px; scrollbar-width: thin; }
-#tabs a { flex: none; display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 6px 12px; border-radius: 10px; color: var(--ink); font-size: 16px; line-height: 1.4; text-decoration: none; }
-#tabs a svg { flex: none; color: var(--soft); }
+#tabs a { flex: none; display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 6px 12px; border-radius: 10px; color: #f1e9d6; font-size: 16px; line-height: 1.4; text-decoration: none; }
+#tabs a svg { flex: none; color: var(--gold); }
 #tabs a span { flex: 1; overflow-wrap: anywhere; }
-#tabs a small { color: var(--soft); font-size: 14px; }
-#tabs a:hover { background: var(--tint); }
-#tabs a[aria-current] { background: #0b665a; color: #fff; font-weight: 600; }
-#tabs a[aria-current] :is(svg, small) { color: #cfe9e2; }
-#tabs button { flex: none; margin-top: 10px; border: 2px dashed var(--line); background: none; color: var(--teal); font-weight: 600; }
+#tabs a small { color: #c9c6a9; font-size: 14px; }
+#tabs a:hover { background: #ffffff14; }
+#tabs a[aria-current] { background: var(--gold); color: #1f1600; font-weight: 600; }
+#tabs a[aria-current] :is(svg, small) { color: #3d2e07; }
+#tabs button { flex: none; margin-top: 10px; border: 2px dashed #dcb66788; background: none; color: var(--gold); font-weight: 600; }
 
 /* উপরের সারি */
 .bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px; background: var(--bg); border-bottom: 1px solid var(--line); padding: 12px 16px; }
@@ -48,30 +57,37 @@ button:hover { background: var(--tint); }
 #sync.off::after { background: #8a8f98; } #sync.bad::after { background: #d23b3b; } #sync.busy::after { background: #e0a021; }
 #menuBtn { flex: none; }
 #editBtn { position: fixed; right: 16px; bottom: 18px; z-index: 3; min-height: 52px; padding: 0 24px; border: 0; background: var(--gold); color: #1f1400; font-weight: 600; box-shadow: 0 3px 12px #0005; }
-#note, #upd { flex: 1 0 100%; margin: 0; font-size: 15px; line-height: 1.5; color: var(--soft); }
+#tip { background: var(--tint); border-radius: 8px; padding: 6px 12px; }
+#tip, #note, #upd { flex: 1 0 100%; margin: 0; font-size: 15px; line-height: 1.5; color: var(--soft); }
 #upd a { color: var(--teal); font-weight: 600; }
 
 /* হোম */
 #body { max-width: 1240px; margin: auto; padding: 20px 16px 100px; }
-.hero { position: relative; overflow: hidden; border-radius: 18px; background: #0c4f4a; color: #fff; min-height: 280px; display: flex; }
-.sky { position: absolute; inset: 0; width: 100%; height: 100%; }
-.hi { position: relative; padding: 24px 22px; }
-.moon { display: none; }
-.hi h1 { font-size: clamp(30px, 3.4vw, 42px); }
-.hi p { margin: 4px 0 18px; font-size: 17px; }
+.hero { display: grid; grid-template-columns: 1fr; justify-items: center; text-align: center; overflow: hidden; }
+.hi { padding: 30px 24px 18px; display: flex; flex-direction: column; align-items: center; }
+#ar { margin: 0 0 6px; font: 700 clamp(27px, 3.4vw, 42px)/1.9 Amiri, "Traditional Arabic", serif; color: var(--gold); }
+.hi h1 { font-size: clamp(28px, 3.2vw, 42px); }
+#today { margin: 6px 0 18px; font-size: 17px; }
+#heroEdit { margin-top: 12px; background: #0000; color: #f7eed9; border-color: #dcb667; } #heroEdit:hover { background: #ffffff1c; }
+.arch { width: min(230px, 62%); display: block; }
 #resume { display: inline-block; background: var(--gold); color: #1f1400; font-weight: 600; font-size: 16px; line-height: 1.4; padding: 11px 18px; border-radius: 10px; text-decoration: none; }
 #cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 155px), 1fr)); gap: 12px; margin-top: 16px; }
-.tile { display: grid; align-content: start; gap: 4px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); text-decoration: none; line-height: 1.4; }
-.tile:hover { border-color: var(--teal); }
-.tile strong { font-size: 21px; overflow-wrap: anywhere; }
+.cell { position: relative; display: grid; }
+.cell > .copy { position: absolute; top: 10px; right: 10px; }
+.tile { display: grid; align-content: start; justify-items: center; text-align: center; gap: 4px; padding: 22px 14px 20px; border: 1px solid var(--line); border-radius: 14px; outline: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); outline-offset: -7px; background: var(--card); color: var(--ink); text-decoration: none; line-height: 1.4; }
+.tile:hover { border-color: var(--gold); background: var(--tint); }
+.tile:focus-visible { outline: 3px solid #d98a1f; outline-offset: 2px; }
+.tile strong { font-size: 20px; overflow-wrap: anywhere; }
 .tile small { color: var(--soft); font-size: 14px; }
-.ico { width: 44px; height: 44px; margin-bottom: 8px; border-radius: 12px; display: grid; place-items: center; background: var(--tint); color: var(--teal); }
-.tile.new { align-content: center; justify-items: center; min-height: 120px; border: 2px dashed var(--line); background: none; color: var(--teal); font-weight: 600; }
+.ico { width: 72px; height: 72px; margin-bottom: 6px; display: grid; place-items: center; background: var(--medal) center / contain no-repeat; color: var(--teal); }
+.tile.new { align-content: center; outline: 0; min-height: 120px; border: 2px dashed var(--line); background: none; color: var(--teal); font-weight: 600; }
 
 /* পাতার মাথা আর সূচি */
-#head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 6px 0 18px; }
-#head h1 { font-size: clamp(32px, 4vw, 44px); overflow-wrap: anywhere; }
-#head p { margin: 0; color: var(--soft); font-size: 16px; }
+#head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; margin: 0 0 20px; padding: 26px 24px 24px; }
+#head h1 { font-size: clamp(30px, 3.6vw, 44px); overflow-wrap: anywhere; }
+#head h1::after { content: ""; display: block; width: 190px; max-width: 100%; height: 22px; margin: 8px auto 2px; background: linear-gradient(90deg, #0000, var(--gold)) 0 50% / calc(50% - 16px) 1px no-repeat, linear-gradient(-90deg, #0000, var(--gold)) 100% 50% / calc(50% - 16px) 1px no-repeat, var(--medal) center / 22px no-repeat; }
+#head p { margin: 0; color: #d8d3b5; font-size: 16px; }
+#tabMenu { margin-top: 10px; background: #0000; color: #f7eed9; border-color: var(--gold); } #tabMenu:hover { background: #ffffff1c; }
 #jump { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
 #jump h2 { display: none; }
 #jump a { display: flex; align-items: center; min-height: 44px; padding: 4px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font-size: 15px; line-height: 1.4; text-decoration: none; }
@@ -80,8 +96,10 @@ button:hover { background: var(--tint); }
 
 /* অংশ */
 #main { display: grid; gap: 16px; }
-#main > section, details { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 8px 18px 12px; }
-.h { padding: 12px 0 10px; } .h h2 { color: var(--teal); font-size: 1.5em; }
+#main > section, details { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 20px 14px; }
+#main > section { outline: 1px solid color-mix(in srgb, var(--gold) 35%, transparent); outline-offset: -7px; }
+.h { padding: 12px 0 10px; } .h h2 { color: var(--teal); font-size: 1.4em; }
+.h { border-bottom: 1px solid var(--gold); margin-bottom: 4px; } .h::before { content: ""; flex: none; width: 26px; height: 26px; background: var(--medal) center / contain no-repeat; }
 .h, .sub, summary { display: flex; align-items: center; gap: 8px; }
 .h h2, .sub h3, summary h2 { flex: 1; overflow-wrap: anywhere; }
 h2 small { display: block; font: 15px/1.5 "Noto Sans Bengali", "Nirmala UI", sans-serif; color: var(--soft); }
@@ -96,10 +114,10 @@ details[open] > summary::before { transform: rotate(90deg); }
 .row, .pic, .cells { border-bottom: 1px solid var(--line); }
 #main li:last-child:is(.row, .pic, .cells) { border-bottom: 0; }
 .row { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 12px; align-items: start; padding: 12px 0; }
-.row.n { grid-template-columns: 36px minmax(0, 1fr) 44px; }
+.row.n { grid-template-columns: 46px minmax(0, 1fr) 44px; }
 .row p { margin: 0; max-width: 44em; padding-top: 5px; }
 .row p, .card dd, figcaption { white-space: pre-line; overflow-wrap: anywhere; }
-.num { margin-top: 4px; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--tint); color: var(--teal); font: 700 1.05em/1 var(--head); }
+.num { width: 46px; height: 46px; display: grid; place-items: center; background: var(--medal) center / contain no-repeat; color: var(--teal); font: 700 16px/1 var(--head); }
 .num:empty { background: none; }
 b { color: var(--mark); font-weight: 600; } .verse b, .sura b { font-weight: inherit; }
 mark { background: #ffd978; color: #221700; border-radius: 3px; }
@@ -115,11 +133,11 @@ mark { background: #ffd978; color: #221700; border-radius: 3px; }
 .cells strong { font-family: inherit; font-weight: 600; line-height: inherit; }
 .chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr)); gap: 10px; padding-bottom: 8px; }
 .chip { display: flex; align-items: center; overflow-wrap: anywhere; }
-.chips .chip { justify-content: space-between; min-height: 58px; padding: 8px 14px; border-radius: 12px; background: var(--tint); font-weight: 600; line-height: 1.5; }
+.chips .chip { border: 1px solid var(--line); font-family: var(--head); justify-content: space-between; min-height: 58px; padding: 8px 14px; border-radius: 12px; background: var(--tint); font-weight: 600; line-height: 1.5; }
 .chips .chip .copy { margin-right: -10px; flex: none; }
 .chips > :not(.chip) { grid-column: 1 / -1; } .steps > :not(.chip) { flex-basis: 100%; }
 .steps { display: flex; flex-wrap: wrap; gap: 10px 8px; padding-bottom: 8px; }
-.steps .chip { background: #0b665a; color: #fff; border-radius: 10px; padding: 8px 14px; }
+.steps .chip { background: #0b5548; color: #fff; border-radius: 10px; padding: 8px 14px; }
 .steps .chip:not(:last-child)::after { content: "→"; margin-left: 8px; color: var(--gold); font-weight: 700; }
 .virtue { background: var(--tint); border-radius: 12px; padding: 12px 16px; margin: 12px 0; }
 .virtue h3 { color: var(--teal); } .virtue p { margin: 6px 0 0; }
@@ -132,7 +150,7 @@ mark { background: #ffd978; color: #221700; border-radius: 3px; }
 .card dt { font-size: max(14px, .84em); color: var(--soft); line-height: 1.5; }
 .card dd { margin: 0; line-height: 1.6; font-weight: 600; }
 .w0 { --c: #2f5a94; } .w1 { --c: #8a6410; } .w2 { --c: #a04c1c; } .w3 { --c: #8d3350; } .w4 { --c: #383d78; }
-.friday { background: #0b665a; color: #fff; border-radius: 12px; padding: 4px 16px; margin-bottom: 8px; }
+.friday { border: 1px solid var(--gold); background: #0b4a3f; color: #fff; border-radius: 12px; padding: 4px 16px; margin-bottom: 8px; }
 .friday .row { border-color: #ffffff33; } .friday :is(.copy, b) { color: #fff; } .friday .copy:hover { background: #ffffff22; }
 .pic { display: flex; gap: 10px; align-items: start; padding: 14px 0; }
 figure { margin: 0; flex: 1; } figure img { max-width: 100%; border-radius: 12px; display: block; } figcaption { color: var(--soft); padding-top: 6px; }
@@ -143,11 +161,19 @@ figure { margin: 0; flex: 1; } figure img { max-width: 100%; border-radius: 12px
 #pager a:hover { border-color: var(--teal); }
 #pager a:last-child { text-align: end; }
 #pager small { display: block; color: var(--soft); font-size: 14px; font-weight: 400; }
+/* এডিটের সরাসরি বোতাম, মাউস নিলে আসে */
+.quick { display: none; }
+.editing #main li[data-id] { cursor: pointer; } .editing #main li[data-id]:hover { background: var(--tint); } .editing #main .h h2 { cursor: pointer; }
+@media (hover: hover) and (pointer: fine) and (min-width: 860px) {
+  #main li[data-id] { position: relative; }
+  #main li:is(:hover, :focus-within) > .quick { display: flex; position: absolute; z-index: 1; top: -26px; right: 50px; background: var(--card); border: 1px solid var(--gold); border-radius: 10px; overflow: hidden; cursor: default; }
+  .quick button { width: 40px; min-height: 40px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--teal); display: grid; place-items: center; } .quick button:hover { background: var(--tint); }
+}
 .add { display: block; width: 100%; margin: 12px 0 8px; border: 2px dashed var(--line); color: var(--teal); background: none; font-weight: 600; }
 .add.big { margin: 0; min-height: 60px; }
 .flash { animation: flash 1.6s; } @keyframes flash { 0%, 60% { background: #ffd97866; } }
 
-dialog { border: 0; border-radius: 16px; padding: 0 20px 20px; width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; background: var(--card); color: var(--ink); font-size: 16px; }
+dialog { border: 1px solid var(--gold); border-radius: 16px; padding: 0 20px 20px; width: min(640px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; background: var(--card); color: var(--ink); font-size: 16px; }
 dialog::backdrop { background: #000a; }
 .dh { position: sticky; top: 0; z-index: 1; background: var(--card); display: flex; align-items: center; padding: 14px 0 8px; }
 .dh h2 { flex: 1; margin: 0; font-size: 22px; } .dh button { width: 44px; padding: 0; border: 0; }
@@ -157,7 +183,7 @@ dialog textarea { resize: vertical; }
 dialog img { max-width: 100%; max-height: 240px; border-radius: 10px; margin-top: 10px; }
 #mark { margin-top: 10px; }
 .acts { display: flex; gap: 10px; margin-top: 14px; } .acts button { flex: 1; min-height: 48px; }
-.main { background: #0b665a; color: #fff; border-color: #0b665a; font-weight: 600; }
+.main { background: #0b5548; color: #fff; border-color: #0b5548; font-weight: 600; }
 .red { color: light-dark(#b3261e, #ff9c94); }
 button:disabled { opacity: .5; cursor: default; }
 .err { color: light-dark(#b3261e, #ff9c94); margin: 12px 0 0; } .err:empty { display: none; }
@@ -171,8 +197,10 @@ button:disabled { opacity: .5; cursor: default; }
 fieldset { border: 0; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 8px; } legend { font-weight: 600; font-size: 15px; padding: 0 0 6px; }
 fieldset label { position: relative; margin: 0; height: 48px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
 fieldset input { position: absolute; inset: 0; opacity: 0; margin: 0; min-height: 0; height: 100%; cursor: pointer; }
-fieldset label:has(:checked), [data-look][aria-pressed=true] { background: #0b665a; color: #fff; border-color: #0b665a; } fieldset label:has(:focus-visible) { outline: 3px solid #d98a1f; }
+fieldset label:has(:checked), [data-look][aria-pressed=true] { background: #0b5548; color: #fff; border-color: #0b5548; } fieldset label:has(:focus-visible) { outline: 3px solid #d98a1f; }
 .size { flex-wrap: wrap; }
+.types { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); } .types label { height: auto; min-height: 44px; padding: 4px 8px; font-weight: 400; text-align: center; line-height: 1.4; }
+#look h3 { margin: 16px 0 6px; font-size: 15px; } #look ul { border: 1px solid var(--line); border-radius: 12px; padding: 4px 14px; } #look li { border-bottom: 0; } #look :is(.copy, .quick) { display: none; } #look .waqt { padding: 12px; }
 #toast { position: fixed; left: 50%; bottom: 86px; transform: translateX(-50%); z-index: 5; display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 24px); background: #22332f; color: #fff; border: 1px solid #ffffff44; padding: 8px 18px; border-radius: 10px; opacity: 0; pointer-events: none; transition: opacity .2s; }
 #toast.on { opacity: 1; pointer-events: auto; }
 #toast button { background: none; border: 0; color: var(--gold); font-weight: 600; padding: 0 6px; }
@@ -197,8 +225,7 @@ fieldset label:has(:checked), [data-look][aria-pressed=true] { background: #0b66
   .bar { padding: 12px 28px; }
   #editBtn { position: static; min-height: 44px; padding: 0 20px; box-shadow: none; }
   #body { padding: 24px 28px 60px; }
-  .hi { padding: 34px 36px; }
-  .moon { display: inline; transform: translate(165px, 110px); }
+  .hero { grid-template-columns: 1fr 300px; align-items: center; padding-right: 30px; } .hi { padding: 30px; } .arch { width: 100%; align-self: end; margin-top: 18px; }
   #cards { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
   #main > section, details { padding-inline: 24px; }
   .chips { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
