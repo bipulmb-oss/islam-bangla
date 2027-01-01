@@ -114,17 +114,24 @@
     $("empty").hidden = !!query || edit || found.length > 0;
     $("tabs").innerHTML = all.map(t => `<a href="#${esc(t.id)}"${t.id === tab && !query ? ' aria-current="page"' : ""}>${esc(nfc(t.data.title))}</a>`).join("") +
       (edit ? '<button type="button" data-do="addTab">+ নতুন পাতা</button>' : "");
+    const at = all.findIndex(t => t.id === tab), step = (t, label) => t ? `<a href="#${esc(t.id)}"><small>${label}</small>${esc(nfc(t.data.title))}</a>` : "<span></span>";
+    $("pager").hidden = !!query || all.length < 2;
+    $("pager").innerHTML = step(all[at - 1], "আগের পাতা") + step(all[at + 1], "পরের পাতা");
     $("tabMenu").hidden = !edit || !cur || !!query;
     $("tabMenu").dataset.id = tab || "";
     $("editBtn").textContent = edit ? "এডিট শেষ" : "এডিট";
     $("editBtn").setAttribute("aria-pressed", edit);
     document.body.classList.toggle("editing", edit);
   }
+  // পাতার তালিকা লম্বা হলে চলতি পাতাটা যেন চোখের সামনে থাকে
   function centerTab() {
     const on = $("tabs").querySelector("[aria-current]");
-    if (on) $("tabs").scrollLeft = on.offsetLeft - $("tabs").offsetLeft - 60;
+    if (!on) return;
+    const a = on.getBoundingClientRect(), b = $("tabs").getBoundingClientRect();
+    if (a.top < b.top || a.bottom > b.bottom) $("tabs").scrollTop += a.top - b.top - b.height / 2;
   }
-  function show(id) { tab = id; query = ""; $("q").value = ""; draw(); centerTab(); scrollTo({ top: 0, behavior: "instant" }); }
+  const sideOpen = () => $("side").matches(":popover-open");
+  function show(id) { if (sideOpen()) $("side").hidePopover(); tab = id; query = ""; $("q").value = ""; draw(); centerTab(); scrollTo({ top: 0, behavior: "instant" }); }
   const route = () => show(location.hash.slice(1));
 
   // ---------- সিঙ্কের অবস্থা ----------
@@ -187,7 +194,7 @@
   dlg.addEventListener("input", () => { dirtyForm = true; });
   dlg.addEventListener("click", e => { if (e.target === dlg) tryClose(); });
   // Android-এর Back বোতাম
-  window.appBack = () => { if (dlg.open) { tryClose(); return true; } if (edit) { edit = false; draw(); return true; } return false; };
+  window.appBack = () => { if (sideOpen()) { $("side").hidePopover(); return true; } if (dlg.open) { tryClose(); return true; } if (edit) { edit = false; draw(); return true; } return false; };
 
   const field = ([k, label, rows], v = "") => `<label>${esc(label)}${rows ? `<textarea name="${k}" rows="${rows}">${esc(v)}</textarea>` : `<input name="${k}" value="${esc(v)}" autocomplete="off">`}</label>`;
   const options = (o, v) => Object.entries(o).map(([k, n]) => `<option value="${esc(k)}"${k === v ? " selected" : ""}>${esc(n)}</option>`).join("");
@@ -326,7 +333,7 @@
   function menu(id) {
     const n = Store.nodes.get(id); if (!n) return;
     const l = Store.children(n.parent), i = l.findIndex(x => x.id === id), what = { tab: "পাতা", section: "অংশ", item: "লেখা" }[n.type];
-    const side = n.type === "tab" ? ["বাঁয়ে সরান", "ডানে সরান"] : ["উপরে সরান", "নিচে সরান"];
+    const side = ["উপরে সরান", "নিচে সরান"];
     const acts = [
       ["এডিট করুন", () => n.type === "tab" ? editTab(n) : n.type === "section" ? editSection(n) : editItem(n)],
       ...(n.type === "tab" ? [] : [["এর উপরে নতুন যোগ করুন", () => add(true)], ["এর নিচে নতুন যোগ করুন", () => add(false)]]),
@@ -409,7 +416,7 @@
     copy: async b => toast(await copy(plain(Store.nodes.get(b.closest("[data-id]").dataset.id).data)) ? "কপি হয়েছে" : "কপি করা যায়নি"),
     menu: b => menu(b.dataset.id),
     add: b => editItem(null, { parent: b.dataset.id }),
-    addSection: () => editSection(null), addTab: () => editTab(null)
+    addSection: () => editSection(null), addTab: () => { if (sideOpen()) $("side").hidePopover(); editTab(null); }
   };
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-do]");
@@ -420,6 +427,7 @@
   $("menuBtn").addEventListener("click", main);
   $("editBtn").addEventListener("click", () => { edit = !edit; draw(); });
   $("sync").addEventListener("click", async () => { await Store.sync(); toast($("sync").title); });
+  $("side").addEventListener("toggle", centerTab);
   $("jump").addEventListener("click", e => {
     const a = e.target.closest("[data-go]");
     if (a) { e.preventDefault(); $(a.dataset.go).scrollIntoView(); }
