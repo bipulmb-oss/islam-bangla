@@ -1,3 +1,7 @@
 keystore/
 .claude/
 *.xlsx
+server/config.php
+_local/
+CLAUDE.md
+HANDOFF.md

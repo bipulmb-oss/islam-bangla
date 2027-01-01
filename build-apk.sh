@@ -8,7 +8,7 @@ export JAVA_HOME="$(echo $T/jdk/jdk-17*)"
 BT=$T/sdk/build-tools/36.0.0; AJ=$T/sdk/platforms/android-36/android.jar
 rm -rf "$W"; mkdir -p "$W"/{assets,gen,classes,dex}
 cp -r android/. "$W/"
-cp docs/{index.html,style.css,app.js,data.js,icon.svg} "$W/assets/"
+cp docs/{index.html,style.css,app.js,store.js,data.js,icon.svg} "$W/assets/"
 sed -i '/^@import/d' "$W/assets/style.css"   # app offline: phone-er nijer Bangla font
 mkdir -p keystore
 if [ ! -f keystore/islam.jks ]; then

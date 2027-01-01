@@ -33,19 +33,24 @@
   <div class="head"><h1 id="title"></h1></div>
 </header>
 <div class="bar">
-  <nav id="tabs" aria-label="বিষয়"></nav>
+  <div class="tabrow"><nav id="tabs" aria-label="পাতা"></nav><button id="tabMenu" type="button" data-do="menu" aria-label="এই পাতা বদলান" hidden>⋮</button></div>
   <div class="tools">
     <input id="q" type="search" placeholder="সব পাতায় খুঁজুন" aria-label="লেখা খুঁজুন" autocomplete="off">
-    <button id="minus" type="button" aria-label="লেখা ছোট করুন">অ−</button>
-    <button id="plus" type="button" aria-label="লেখা বড় করুন">অ+</button>
+    <button id="sync" type="button" aria-label="সিঙ্ক করুন"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5"/></svg></button>
+    <button id="menuBtn" type="button">মেনু</button>
   </div>
+  <p id="note" role="status" hidden></p>
+  <p id="upd" hidden>নতুন ভার্সন <span id="updName"></span> এসেছে। <a id="updLink">ডাউনলোড করুন</a></p>
 </div>
 <nav id="jump" aria-label="এই পাতার অংশ"></nav>
 <main id="main"></main>
 <p id="none" hidden>এই শব্দটি পাওয়া যায়নি। অন্য বানানে চেষ্টা করুন।</p>
-<footer id="foot"><p>অ্যান্ড্রয়েড ফোনে ইন্টারনেট ছাড়াই পড়তে চান?</p><a href="islam.apk" download>অ্যাপ ডাউনলোড করুন (APK)</a></footer>
+<p id="empty" hidden>এই পাতায় এখনো কিছু লেখা হয়নি।</p>
+<button id="editBtn" type="button">এডিট</button>
+<dialog id="dlg"></dialog>
 <div id="toast" role="status"></div>
 <script src="data.js"></script>
+<script src="store.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

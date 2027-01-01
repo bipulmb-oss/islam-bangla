@@ -169,5 +169,16 @@ for (tid,fn),o in zip(PLAN,out,strict=True):
     if fn:
         miss=[r for r in s.c if r not in s.used]
         print(tid,len(ss),'sections',sum(len(x['items']) for x in ss),'items; UNUSED',miss)
-open(OUT,'w',encoding='utf-8',newline='\n').write('// tools/build-data.py theke toiri. Sheet bodlale abar chalan.\nconst TABS = '+json.dumps(tabs,ensure_ascii=False,indent=1)+';\n')
-print('held',HELD)
+# ---- শুরুর লেখা: প্রতিটা পাতা/অংশ/লেখা আলাদা node ----
+nodes=[]
+def add(i,parent,typ,n,data): nodes.append({'id':i,'parent':parent,'type':typ,'pos':(n+1)*1000,'data':data})
+for a,t in enumerate(tabs):
+    add(t['id'],'','tab',a,{'title':t['title']})
+    for b,x in enumerate(t['sections']):
+        add(x['id'],t['id'],'section',b,{k:x[k] for k in('title','kind','virtue') if x.get(k)})
+        for c,it in enumerate(x['items']):
+            if 'miss' in it: it={'name':it['name'],'pairs':[['নামাজ না পরলে',it['miss']],['নামাজের পর পড়ুন',it['sura']],['ফজিলত',it['gain']]]}
+            add(f"{x['id']}-{c+1}",x['id'],'item',c,it)
+J=json.dumps(nodes,ensure_ascii=False,separators=(',',':')).replace('},{"id"','},\n{"id"')
+open(OUT,'w',encoding='utf-8',newline='\n').write('// শুরুর লেখা (ইন্টারনেট ছাড়া প্রথমবার খুললে এটাই দেখায়)। পরের সব বদল GitHub-এর data শাখায়।\nconst SEED = '+J+';\n')
+print(len(nodes),'nodes; held',HELD)
