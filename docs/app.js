@@ -13,6 +13,25 @@
   const copyBtn = `<button class="copy" type="button" data-do="copy" aria-label="কপি করুন">${svg('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V4h11v1"/>')}</button>`;
   const dots = (id, what) => `<button class="copy more" type="button" data-do="menu" data-id="${esc(id)}" aria-label="${what} বদলান">${svg('<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>')}</button>`;
 
+  // পাতার আইকন। ইউজার পাতা বদলানোর সময় বেছে নিতে পারেন (data.icon), না নিলে HOME_ICONS
+  const ICONS = {
+    page: '<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>',
+    book: '<path d="M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14"/>',
+    mosque: '<path d="M4 21V10M20 21V10M2.5 21h19M7 21v-8h10v8M7 13c-1-4 3-5.5 5-8 2 2.5 6 4 5 8M12 5V3M10.5 21v-3a1.5 1.5 0 0 1 3 0v3"/>',
+    moon: '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',
+    star: '<path d="M6 6h12v12H6z"/><path d="M12 3.5l8.5 8.5-8.5 8.5L3.5 12z"/>',
+    beads: '<circle cx="12" cy="10" r="7" stroke-width="3" stroke-dasharray=".1 4.3"/><path d="M12 18v4M9.5 22h5"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    people: '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-4 2.5-6 6-6s6 2 6 6M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5c2 .8 3 2.7 3 5.5"/>',
+    check: '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
+    hourglass: '<path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/>',
+    heart: '<path d="M12 20S3.5 15 3.5 9A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8.5 2c0 6-8.5 11-8.5 11z"/>',
+    pen: '<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>'
+  };
+  const HOME_ICONS = { itihas: "clock", khalifa: "people", namaz: "beads", munajat: "moon", salat: "mosque", oboshyoi: "check", jibon: "hourglass", sura: "book", shifa: "heart", nam: "star", arbi: "pen" };
+  const iconOf = t => ICONS[t.data.icon] ? t.data.icon : HOME_ICONS[t.id] || "page";
+  const icon = name => svg(ICONS[name]);
+
   let tab = null, query = "", edit = false;
   const opened = new Set();
 
@@ -93,35 +112,65 @@
   }
 
   const tabs = () => Store.children("");
+  const total = t => Store.children(t.id).reduce((a, x) => a + Store.children(x.id).length, 0);
+  function home(all) {
+    $("today").textContent = new Date().toLocaleDateString("bn-BD", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    const last = all.find(t => t.id === local.get("last"));
+    $("resume").hidden = !last;
+    if (last) { $("resume").href = "#" + last.id; $("resume").textContent = `পড়া চালিয়ে যান: ${nfc(last.data.title)}`; }
+    $("cards").innerHTML = all.map(t => `<a class="tile" href="#${esc(t.id)}"><span class="ico">${icon(iconOf(t))}</span><strong>${esc(nfc(t.data.title))}</strong><small>${bn(Store.children(t.id).length)}টি অংশ, ${bn(total(t))}টি লেখা</small></a>`).join("") +
+      (edit ? '<button class="tile new" type="button" data-do="addTab">+ নতুন পাতা</button>' : "");
+  }
   function draw() {
     const all = tabs();
-    if (!all.some(t => t.id === tab)) tab = all[0]?.id || null;
-    const cur = Store.nodes.get(tab);
+    if (!all.some(t => t.id === tab)) tab = "home";
+    const cur = Store.nodes.get(tab), isHome = !cur && !query;
     const found = [];
     for (const t of query ? all : cur ? [cur] : [])
       for (const s of Store.children(t.id)) {
         const rows = Store.children(s.id).map((it, n) => [it, n]).filter(([it]) => !query || norm(plain(it.data)).includes(query));
         if (rows.length || (!query && edit)) found.push([s, rows, t.data.title]);
       }
-    $("title").textContent = cur ? nfc(cur.data.title) : "ইসলাম";
+    const count = found.reduce((a, f) => a + f[1].length, 0);
+    $("home").hidden = !isHome;
+    if (isHome) home(all);
+    $("head").hidden = isHome;
+    $("title").textContent = query ? "খোঁজার ফল" : cur ? nfc(cur.data.title) : "";
+    $("stats").textContent = `${bn(found.length)}টি অংশ, ${bn(count)}টি লেখা`;
     document.title = cur ? `${cur.data.title} | ইসলাম` : "ইসলাম";
     $("main").innerHTML = found.map(f => section(...f)).join("") +
       (edit && !query && cur ? '<button class="add big" type="button" data-do="addSection">+ নতুন অংশ যোগ করুন</button>' : "");
-    const jump = !query && found.length > 1 && found[0][0].data.kind !== "sura";
+    const jump = !query && found.length > 1;
     $("jump").hidden = !jump;
-    $("jump").innerHTML = jump ? found.map(([s]) => `<a href="#${esc(s.id)}" data-go="${esc(s.id)}">${esc(nfc(s.data.title))}</a>`).join("") : "";
+    $("jump").classList.toggle("folded", jump && found[0][0].data.kind === "sura");   // ভাঁজ করা তালিকা নিজেই সূচি, ছোট জানালায় আবার লাগে না
+    $("body").classList.toggle("toc", jump);
+    $("jump").innerHTML = jump ? "<h2>এই পাতায়</h2>" + found.map(([s]) => `<a href="#${esc(s.id)}" data-go="${esc(s.id)}">${esc(bn(nfc(s.data.title)))}</a>`).join("") : "";
     $("none").hidden = !query || found.length > 0;
-    $("empty").hidden = !!query || edit || found.length > 0;
-    $("tabs").innerHTML = all.map(t => `<a href="#${esc(t.id)}"${t.id === tab && !query ? ' aria-current="page"' : ""}>${esc(nfc(t.data.title))}</a>`).join("") +
+    $("empty").hidden = isHome || !!query || edit || found.length > 0;
+    $("tabs").innerHTML = `<a href="#home"${isHome ? ' aria-current="page"' : ""}>${svg('<path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/>')}<span>হোম</span></a>` +
+      all.map(t => `<a href="#${esc(t.id)}"${t.id === tab && !query ? ' aria-current="page"' : ""}>${icon(iconOf(t))}<span>${esc(nfc(t.data.title))}</span><small>${bn(total(t))}</small></a>`).join("") +
       (edit ? '<button type="button" data-do="addTab">+ নতুন পাতা</button>' : "");
     const at = all.findIndex(t => t.id === tab), step = (t, label) => t ? `<a href="#${esc(t.id)}"><small>${label}</small>${esc(nfc(t.data.title))}</a>` : "<span></span>";
-    $("pager").hidden = !!query || all.length < 2;
+    $("pager").hidden = !!query || !cur || all.length < 2;
     $("pager").innerHTML = step(all[at - 1], "আগের পাতা") + step(all[at + 1], "পরের পাতা");
     $("tabMenu").hidden = !edit || !cur || !!query;
     $("tabMenu").dataset.id = tab || "";
     $("editBtn").textContent = edit ? "এডিট শেষ" : "এডিট";
     $("editBtn").setAttribute("aria-pressed", edit);
     document.body.classList.toggle("editing", edit);
+    spy();
+  }
+  // পড়তে পড়তে কোন অংশে আছি, সূচিতে সেটা জ্বলে
+  function spy() {
+    if ($("jump").hidden) return;
+    const links = [...$("jump").querySelectorAll("a")];
+    let on = links[0];
+    for (const a of links) if ($(a.dataset.go).getBoundingClientRect().top < 140) on = a;
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4 && scrollY > 0) on = links.at(-1);
+    if (on.classList.contains("on")) return;
+    links.forEach(a => a.classList.toggle("on", a === on));
+    const j = $("jump");
+    if (j.scrollHeight > j.clientHeight) j.scrollTop = on.offsetTop - j.clientHeight / 2;
   }
   // পাতার তালিকা লম্বা হলে চলতি পাতাটা যেন চোখের সামনে থাকে
   function centerTab() {
@@ -131,7 +180,7 @@
     if (a.top < b.top || a.bottom > b.bottom) $("tabs").scrollTop += a.top - b.top - b.height / 2;
   }
   const sideOpen = () => $("side").matches(":popover-open");
-  function show(id) { if (sideOpen()) $("side").hidePopover(); tab = id; query = ""; $("q").value = ""; draw(); centerTab(); scrollTo({ top: 0, behavior: "instant" }); }
+  function show(id) { if (sideOpen()) $("side").hidePopover(); tab = id; query = ""; $("q").value = ""; if (Store.nodes.get(id)?.type === "tab") local.set("last", id); draw(); centerTab(); scrollTo({ top: 0, behavior: "instant" }); }
   const route = () => show(location.hash.slice(1));
 
   // ---------- সিঙ্কের অবস্থা ----------
@@ -318,13 +367,13 @@
     if (!node) dlg.querySelector("input").focus();
   }
   function editTab(node) {
-    open(node ? "পাতার নাম বদলান" : "নতুন পাতা", `<form>${field(["title", "পাতার নাম"], node?.data.title)}${save}</form>`);
+    open(node ? "পাতা বদলান" : "নতুন পাতা", `<form>${field(["title", "পাতার নাম"], node?.data.title)}<fieldset><legend>আইকন</legend>${Object.keys(ICONS).map(k => `<label><input type="radio" name="icon" value="${k}"${k === (node ? iconOf(node) : "page") ? " checked" : ""}>${icon(k)}</label>`).join("")}</fieldset>${save}</form>`);
     submit(f => {
       if (!f.title.trim()) throw new Error("নাম লিখুন।");
       const id = node?.id || Store.newId();
       close();
       if (!node) tab = id;
-      commit([node ? { id, data: { ...node.data, title: f.title.trim() } } : { id, parent: "", type: "tab", pos: place(""), data: { title: f.title.trim() } }], node ? "সেভ হয়েছে" : "পাতা যোগ হয়েছে");
+      commit([node ? { id, data: { ...node.data, title: f.title.trim(), icon: f.icon } } : { id, parent: "", type: "tab", pos: place(""), data: { title: f.title.trim(), icon: f.icon } }], node ? "সেভ হয়েছে" : "পাতা যোগ হয়েছে");
       if (!node) { location.hash = id; centerTab(); }
     });
     dlg.querySelector("input").focus();
@@ -362,9 +411,11 @@
   function main() {
     const link = Store.token ? '<button type="button" data-m="off">সিঙ্ক বন্ধ করুন</button>' : '<button type="button" data-m="key">সিঙ্ক চালু করুন</button>';
     open("মেনু", `<div class="size"><span>লেখার মাপ</span><button type="button" id="minus" aria-label="লেখা ছোট করুন">অ−</button><button type="button" id="plus" aria-label="লেখা বড় করুন">অ+</button></div>
+      <div class="size"><span>রং</span>${[["", "নিজে নিজে"], ["light", "আলো"], ["dark", "অন্ধকার"]].map(([k, n]) => `<button type="button" data-look="${k}">${n}</button>`).join("")}</div>
       <p class="peek" id="syncText"></p>
       <div class="list-acts">${link}<button type="button" data-m="hist">আগের লেখা ও মোছা লেখা ফেরান</button></div><p class="ver">ভার্সন ${bn(APP.name)}</p>`);
     $("minus").onclick = () => resize(-1); $("plus").onclick = () => resize(1); resize(0); status();
+    dlg.querySelectorAll("[data-look]").forEach(b => b.onclick = () => look(b.dataset.look)); look(local.get("look") || "");
     const go = { hist, key, off };
     dlg.querySelectorAll("[data-m]").forEach(b => b.onclick = go[b.dataset.m]);
   }
@@ -411,6 +462,12 @@
     if (by) local.set("fs", size);
   }
 
+  function look(v) {
+    document.documentElement.style.colorScheme = v || "light dark";
+    local.set("look", v);
+    dlg.querySelectorAll("[data-look]").forEach(b => b.setAttribute("aria-pressed", b.dataset.look === v));
+  }
+
   // ---------- চাপ ----------
   const DO = {
     copy: async b => toast(await copy(plain(Store.nodes.get(b.closest("[data-id]").dataset.id).data)) ? "কপি হয়েছে" : "কপি করা যায়নি"),
@@ -423,23 +480,28 @@
     if (b) { e.preventDefault(); DO[b.dataset.do](b); }
   });
   $("main").addEventListener("toggle", e => { if (e.target.id) opened[e.target.open ? "add" : "delete"](e.target.id); }, true);
-  $("q").addEventListener("input", e => { const q = norm(e.target.value.trim()); query = q.length > 1 ? q : ""; draw(); });
+  $("q").addEventListener("input", e => { const q = norm(e.target.value.trim()); query = q.length > 1 ? q : ""; draw(); scrollTo({ top: 0, behavior: "instant" }); });
   $("menuBtn").addEventListener("click", main);
   $("editBtn").addEventListener("click", () => { edit = !edit; draw(); });
   $("sync").addEventListener("click", async () => { await Store.sync(); toast($("sync").title); });
   $("side").addEventListener("toggle", centerTab);
   $("jump").addEventListener("click", e => {
     const a = e.target.closest("[data-go]");
-    if (a) { e.preventDefault(); $(a.dataset.go).scrollIntoView(); }
+    if (!a) return;
+    e.preventDefault();
+    const el = $(a.dataset.go); if (el.tagName === "DETAILS") el.open = true;
+    el.scrollIntoView();
   });
+  let tick = 0;
+  addEventListener("scroll", () => { if (!tick) tick = requestAnimationFrame(() => { tick = 0; spy(); }); }, { passive: true });
   // চলতি পাতায় আবার চাপ দিলে hash বদলায় না, তাই এখানে দেখায়
-  $("tabs").addEventListener("click", e => {
+  $("side").addEventListener("click", e => {
     const a = e.target.closest("a");
     if (a && a.hash === location.hash) { e.preventDefault(); route(); }
   });
   addEventListener("hashchange", () => { if (location.hash.slice(1) !== tab || query) route(); });
 
-  resize(0);
+  resize(0); look(local.get("look") || "");
   Store.onState = status;
   Store.onData = draw;   // লেখার জানালা আলাদা <dialog>, তাই লেখার মাঝে আঁকলেও হারায় না
   Store.start().then(() => { route(); status(); Store.sync(); });

@@ -5,18 +5,29 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ইসলাম</title>
 <meta name="description" content="নবীদের ইতিহাস, নামাজের দোয়া, মুনাজাত, সূরার উচ্চারণ ও অর্থ, বাংলায়।">
-<meta name="theme-color" content="#0c4f4a">
+<meta name="theme-color" content="#0b665a">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <aside id="side" popover>
-  <p class="brand"><img src="icon.svg" alt="" width="40" height="40">ইসলাম</p>
+  <a class="brand" href="#home"><img src="icon.svg" alt="" width="40" height="40">ইসলাম</a>
   <nav id="tabs" aria-label="পাতা"></nav>
 </aside>
 <div id="page">
-<header>
-  <svg class="sky" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<div class="bar">
+  <button id="pages" type="button" popovertarget="side" aria-label="সব পাতার তালিকা"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <input id="q" type="search" placeholder="সব পাতায় খুঁজুন" aria-label="লেখা খুঁজুন" autocomplete="off">
+  <button id="sync" type="button" aria-label="সিঙ্ক করুন"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5"/></svg></button>
+  <button id="menuBtn" type="button">মেনু</button>
+  <button id="editBtn" type="button">এডিট</button>
+  <p id="note" role="status" hidden></p>
+  <p id="upd" hidden>নতুন ভার্সন <span id="updName"></span> এসেছে। <a id="updLink">ডাউনলোড করুন</a></p>
+</div>
+<div id="body">
+<section id="home" hidden>
+  <div class="hero">
+  <svg class="sky" viewBox="0 0 1200 420" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
     <defs>
       <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c4f4a"/><stop offset=".62" stop-color="#3f8f7c"/><stop offset="1" stop-color="#f4c98a"/></linearGradient>
       <linearGradient id="d" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0a3b38"/><stop offset="1" stop-color="#0f5650"/></linearGradient>
@@ -35,25 +46,18 @@
     <g fill="#f4c98a"><path d="M750 420v-44q0-20 25-36 25 16 25 36v44z"/><path d="M660 400v-30q0-10 13-19 13 9 13 19v30zM864 400v-30q0-10 13-19 13 9 13 19v30z"/></g>
     <path fill="#0a3b38" d="M0 408h1200v12H0z"/>
   </svg>
-  <div class="head"><h1 id="title"></h1><button id="tabMenu" type="button" data-do="menu" hidden>পাতা বদলান</button></div>
-</header>
-<div class="bar">
-  <div class="tools">
-    <button id="pages" type="button" popovertarget="side"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>পাতা</button>
-    <input id="q" type="search" placeholder="সব পাতায় খুঁজুন" aria-label="লেখা খুঁজুন" autocomplete="off">
-    <button id="sync" type="button" aria-label="সিঙ্ক করুন"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5"/></svg></button>
-    <button id="menuBtn" type="button">মেনু</button>
+    <div class="hi"><h1>আসসালামু আলাইকুম</h1><p id="today"></p><a id="resume" hidden></a></div>
   </div>
-  <p id="note" role="status" hidden></p>
-  <p id="upd" hidden>নতুন ভার্সন <span id="updName"></span> এসেছে। <a id="updLink">ডাউনলোড করুন</a></p>
-</div>
+  <div id="cards"></div>
+</section>
+<header id="head"><div><h1 id="title"></h1><p id="stats"></p></div><button id="tabMenu" type="button" data-do="menu" hidden>পাতা বদলান</button></header>
 <nav id="jump" aria-label="এই পাতার অংশ"></nav>
 <main id="main"></main>
 <p id="none" hidden>এই শব্দটি পাওয়া যায়নি। অন্য বানানে চেষ্টা করুন।</p>
 <p id="empty" hidden>এই পাতায় এখনো কিছু লেখা হয়নি।</p>
 <nav id="pager" aria-label="আগের ও পরের পাতা"></nav>
 </div>
-<button id="editBtn" type="button">এডিট</button>
+</div>
 <dialog id="dlg"></dialog>
 <div id="toast" role="status"></div>
 <script src="data.js"></script>
