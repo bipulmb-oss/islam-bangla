@@ -1,0 +1,9 @@
+<resources>
+  <string name="app_name">ইসলাম</string>
+  <color name="teal">#0c4f4a</color>
+  <style name="App" parent="@android:style/Theme.Material.NoActionBar">
+    <item name="android:windowBackground">@color/teal</item>
+    <item name="android:statusBarColor">@color/teal</item>
+    <item name="android:navigationBarColor">@color/teal</item>
+  </style>
+</resources>
