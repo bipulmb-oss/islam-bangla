@@ -49,14 +49,14 @@ button:hover { background: var(--tint); }
 #tabs button { flex: none; margin-top: 10px; border: 2px dashed #dcb66788; background: none; color: var(--gold); font-weight: 600; }
 
 /* উপরের সারি */
-.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px; background: var(--bg); border-bottom: 1px solid var(--line); padding: 12px 16px; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px; background: var(--bg); border-bottom: 1px solid var(--line); padding: 12px 16px; border-top: env(safe-area-inset-top, 0px) solid var(--bg); }
 #q { flex: 1 1 100px; padding: 0 14px; }
 #pages, #sync { width: 44px; padding: 0; flex: none; display: grid; place-items: center; }
 #sync { position: relative; }
 #sync::after { content: ""; position: absolute; right: 6px; top: 6px; width: 9px; height: 9px; border-radius: 50%; background: #2e9e5b; }
 #sync.off::after { background: #8a8f98; } #sync.bad::after { background: #d23b3b; } #sync.busy::after { background: #e0a021; }
 #menuBtn { flex: none; }
-#editBtn { position: fixed; right: 16px; bottom: 18px; z-index: 3; min-height: 52px; padding: 0 24px; border: 0; background: var(--gold); color: #1f1400; font-weight: 600; box-shadow: 0 3px 12px #0005; }
+#editBtn { position: fixed; right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 3; min-height: 52px; padding: 0 24px; border: 0; background: var(--gold); color: #1f1400; font-weight: 600; box-shadow: 0 3px 12px #0005; }
 #tip { background: var(--tint); border-radius: 8px; padding: 6px 12px; }
 #tip, #note, #upd { flex: 1 0 100%; margin: 0; font-size: 15px; line-height: 1.5; color: var(--soft); }
 #upd a { color: var(--teal); font-weight: 600; }
@@ -201,10 +201,12 @@ fieldset label:has(:checked), [data-look][aria-pressed=true] { background: #0b55
 .size { flex-wrap: wrap; }
 .types { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); } .types label { height: auto; min-height: 44px; padding: 4px 8px; font-weight: 400; text-align: center; line-height: 1.4; }
 #look h3 { margin: 16px 0 6px; font-size: 15px; } #look ul { border: 1px solid var(--line); border-radius: 12px; padding: 4px 14px; } #look li { border-bottom: 0; } #look :is(.copy, .quick) { display: none; } #look .waqt { padding: 12px; }
-#toast { position: fixed; left: 50%; bottom: 86px; transform: translateX(-50%); z-index: 5; display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 24px); background: #22332f; color: #fff; border: 1px solid #ffffff44; padding: 8px 18px; border-radius: 10px; opacity: 0; pointer-events: none; transition: opacity .2s; }
+#toast { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 5; display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 24px); background: #22332f; color: #fff; border: 1px solid #ffffff44; padding: 8px 18px; border-radius: 10px; opacity: 0; pointer-events: none; transition: opacity .2s; }
 #toast.on { opacity: 1; pointer-events: auto; }
 #toast button { background: none; border: 0; color: var(--gold); font-weight: 600; padding: 0 6px; }
 .how { padding-left: 24px; list-style: decimal; line-height: 1.7; } .how li { margin-bottom: 8px; } .how a { color: var(--teal); font-weight: 600; }
+/* আইফোনের খাঁজ আর নিচের দাগের জায়গা ছাড়া; অন্য জায়গায় env() শূন্য */
+body, #side { padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); } #side { padding-top: env(safe-area-inset-top, 0px); padding-right: 0; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } #sync.busy svg { animation: spin 1s linear infinite; } @keyframes spin { to { transform: rotate(360deg); } } }
 
 /* মাউসে কপি বোতাম শুধু লেখার উপর গেলে ফোটে */

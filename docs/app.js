@@ -542,4 +542,9 @@
   Store.onState = status;
   Store.onData = draw;   // লেখার জানালা আলাদা <dialog>, তাই লেখার মাঝে আঁকলেও হারায় না
   Store.start().then(() => { route(); status(); Store.sync(); });
+
+  // আইফোন: পুরো পর্দা (খাঁজের জায়গা style.css ছাড়ে), আর ইন্টারনেট ছাড়া চলার জন্য sw.js
+  if ("standalone" in navigator) document.querySelector("meta[name=viewport]").content += ",viewport-fit=cover";
+  // লোকাল পরীক্ষায় জমা ফাইল যেন ঝামেলা না করে, তাই সেখানে শুধু ?sw দিলে চলে
+  if ("serviceWorker" in navigator && !IN_APP && (TEST ? location.search === "?sw" : location.protocol === "https:")) navigator.serviceWorker.register("sw.js").catch(() => {});
 }

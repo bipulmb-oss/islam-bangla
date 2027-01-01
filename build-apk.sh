@@ -6,6 +6,9 @@ cd "$(dirname "$0")"
 T=D:/Android-tools; W=$T/work
 export JAVA_HOME="$(echo $T/jdk/jdk-17*)"
 BT=$T/sdk/build-tools/36.0.0; AJ=$T/sdk/platforms/android-36/android.jar
+# iPhone (docs/sw.js): file bodlale notun V, tobei phone notun version ane
+V=$(cat docs/{index.html,style.css,data.js,store.js,app.js,icon.svg,icon-180.png} | sha1sum | cut -c1-10)
+sed -i "s/^const V = .*/const V = \"$V\";/" docs/sw.js
 rm -rf "$W"; mkdir -p "$W"/{assets,gen,classes,dex}
 cp -r android/. "$W/"
 cp docs/{index.html,style.css,app.js,store.js,data.js,icon.svg} "$W/assets/"
