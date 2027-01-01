@@ -775,6 +775,8 @@
     const again = () => { local.set("upd", APP.name); location.reload(); };
     b.disabled = true; say("নতুন ভার্সন খুঁজছি…");
     try {
+      // কম্পিউটারে পাতা সরাসরি ফাইল থেকে চলে (file:), সেখানে service worker ডাকলেই ভুল দেয়; আবার খুললেই নতুনটা আসে
+      if (location.protocol === "file:") return again();
       const v = await Store.checkVersion();
       if (IN_APP) {
         if (!v) throw 0;
@@ -1046,7 +1048,7 @@
   Store.start().then(() => {
     route(); status(); Store.sync();
     const was = local.get("upd");
-    if (was) { local.set("upd", ""); toast(was === APP.name ? `সবচেয়ে নতুন ভার্সনই আছে: ${bn(APP.name)}` : `আপডেট হয়েছে: ভার্সন ${bn(APP.name)}`, null, 5000); }
+    if (was) { local.set("upd", ""); toast(was === APP.name ? `আবার খোলা হয়েছে, ভার্সন ${bn(APP.name)} চলছে` : `আপডেট হয়েছে: ভার্সন ${bn(APP.name)}`, null, 5000); }
     if (!local.get("dbl")) { local.set("dbl", 1); toast("যেকোনো লেখায় ডাবল ক্লিক করলেই বদলানো যায়", null, 6000); }
   });
 
