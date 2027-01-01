@@ -444,9 +444,24 @@
     });
     if (!node) dlg.querySelector("input").focus();
   }
+  /** এই পাতার সব অংশ অন্য পাতার শেষে বসায়, তারপর খালি পাতাটা সরায়। এক Ctrl+Z-এ সব ফেরে। */
+  function joinTab(node) {
+    const all = tabs(), i = all.findIndex(t => t.id === node.id), rest = all.filter(t => t.id !== node.id);
+    open("দুই পাতা এক করুন", `<form><p>“${esc(nfc(node.data.title))}” পাতার সব লেখা নিচের পাতাটার শেষে যাবে। কোনো লেখা মুছবে না, শুধু “${esc(nfc(node.data.title))}” নামটা তালিকা থেকে সরে যাবে।</p>
+      <label>কোন পাতার সাথে<select name="to">${options(Object.fromEntries(rest.map(t => [t.id, nfc(t.data.title)])), (all[i - 1] || all[i + 1]).id)}</select></label><p class="err" role="alert"></p><div class="acts"><button class="main">এক করুন</button><button type="button" data-close>বাতিল</button></div></form>`);
+    submit(f => {
+      const moved = Store.children(node.id), pos = place(f.to);
+      close(); finish(true);
+      tab = f.to; query = ""; $("q").value = "";
+      commit([...moved.map((s, k) => ({ id: s.id, parent: f.to, pos: pos + k * 1000 })), { id: node.id, del: 1 }], "দুই পাতা এক হয়েছে");
+      history.replaceState(null, "", "#" + tab); local.set("last", tab); centerTab();
+      if (moved.length) reveal(moved[0].id);
+    });
+  }
   function editTab(node) {
-    open(node ? "পাতা বদলান" : "নতুন পাতা", `<form>${field(["title", "পাতার নাম"], node?.data.title)}<fieldset><legend>আইকন</legend>${Object.keys(ICONS).map(k => `<label><input type="radio" name="icon" value="${k}"${k === (node ? iconOf(node) : "page") ? " checked" : ""}>${icon(k)}</label>`).join("")}</fieldset>${save}${node ? '<button type="button" class="red gone">এই পাতা মুছুন</button>' : ""}</form>`);
+    open(node ? "পাতা বদলান" : "নতুন পাতা", `<form>${field(["title", "পাতার নাম"], node?.data.title)}<fieldset><legend>আইকন</legend>${Object.keys(ICONS).map(k => `<label><input type="radio" name="icon" value="${k}"${k === (node ? iconOf(node) : "page") ? " checked" : ""}>${icon(k)}</label>`).join("")}</fieldset>${save}${node && tabs().length > 1 ? '<button type="button" class="join">অন্য পাতার সাথে এক করুন</button>' : ""}${node ? '<button type="button" class="red gone">এই পাতা মুছুন</button>' : ""}</form>`);
     if (node) dlg.querySelector(".gone").onclick = () => del(node);
+    if (node && tabs().length > 1) dlg.querySelector(".join").onclick = () => joinTab(node);
     submit(f => {
       if (!f.title.trim()) throw new Error("নাম লিখুন।");
       const id = node?.id || Store.newId();

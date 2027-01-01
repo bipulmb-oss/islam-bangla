@@ -75,7 +75,7 @@ button:hover { background: var(--tint); }
 .folding #main > section > :not(.h), .folding #main > details > :not(summary) { display: none; } .folding #main { padding-bottom: 60vh; }
 #drop { position: fixed; inset: auto; margin: 0; padding: 0; border: 0; background: var(--gold); border-radius: 3px; pointer-events: none; box-shadow: 0 0 0 2px #0004; } #drop.box { background: #dcb66733; border: 3px solid var(--gold); border-radius: 12px; }
 #ghost { position: fixed; inset: 0 auto auto 0; margin: 0; max-width: 260px; padding: 6px 12px; border-radius: 10px; background: #0b5548; color: #fff; border: 1px solid var(--gold); font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; box-shadow: 0 4px 14px #0007; }
-.gone { width: 100%; margin-top: 10px; }
+.gone, .join { width: 100%; margin-top: 10px; }
 #editBtn { position: fixed; right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 3; min-height: 52px; padding: 0 24px; border: 0; background: var(--gold); color: #1f1400; font-weight: 600; box-shadow: 0 3px 12px #0005; }
 #tip { background: var(--tint); border-radius: 8px; padding: 6px 12px; }
 #tip, #note, #upd { flex: 1 0 100%; margin: 0; font-size: 15px; line-height: 1.5; color: var(--soft); }
