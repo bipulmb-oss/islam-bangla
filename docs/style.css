@@ -33,7 +33,7 @@ button:hover { background: var(--tint); }
 .hero, #head { border: 1px solid var(--gold); border-radius: 16px; outline: 1px solid #dcb66799; outline-offset: -8px; }
 
 /* পাতার তালিকা */
-#side { margin: 0; padding: 0; border: 0; inset: 0 auto 0 0; width: min(300px, 86vw); height: 100dvh; max-height: none; background: var(--green); color: #f7eed9; flex-direction: column; }
+#side { position: fixed; margin: 0; padding: 0; border: 0; inset: 0 auto 0 0; width: min(300px, 86vw); height: 100dvh; max-height: none; background: var(--green); color: #f7eed9; flex-direction: column; }
 #side::after { opacity: .08; }
 #side:popover-open { display: flex; }
 #side::backdrop { background: #000a; }
@@ -56,6 +56,10 @@ button:hover { background: var(--tint); }
 #sync::after { content: ""; position: absolute; right: 6px; top: 6px; width: 9px; height: 9px; border-radius: 50%; background: #2e9e5b; }
 #sync.off::after { background: #8a8f98; } #sync.bad::after { background: #d23b3b; } #sync.busy::after { background: #e0a021; }
 #menuBtn { flex: none; }
+#steps { display: flex; gap: 6px; } #steps button { width: 44px; padding: 0; display: grid; place-items: center; }
+@media (max-width: 859px) { #steps { position: fixed; z-index: 3; left: 16px; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); } #steps button { width: 48px; min-height: 48px; box-shadow: 0 3px 12px #0005; } #steps.none, .writing #steps { display: none; } }
+.grip { flex: none; display: grid; place-items: center; width: 30px; margin: -6px -8px -6px -6px; align-self: stretch; opacity: .45; cursor: grab; touch-action: none; } #tabs a .grip svg { width: 16px; color: inherit; } #tabs a:hover .grip { opacity: 1; }
+#tabs a { -webkit-user-drag: none; -webkit-user-select: none; user-select: none; } #tabs a.drag { background: #ffffff2e; outline: 2px solid var(--gold); cursor: grabbing; } #tabs a.drag[aria-current] { background: var(--gold); }
 #editBtn { position: fixed; right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 3; min-height: 52px; padding: 0 24px; border: 0; background: var(--gold); color: #1f1400; font-weight: 600; box-shadow: 0 3px 12px #0005; }
 #tip { background: var(--tint); border-radius: 8px; padding: 6px 12px; }
 #tip, #note, #upd { flex: 1 0 100%; margin: 0; font-size: 15px; line-height: 1.5; color: var(--soft); }
@@ -192,7 +196,7 @@ figure { margin: 0; flex: 1; } figure img { max-width: 100%; border-radius: 12px
 #main li:has([contenteditable]) { cursor: auto; background: none; } #main li:has([contenteditable]) p { min-height: 1.75em; } .row [contenteditable] + [contenteditable] { margin-top: 8px; }
 #pen { position: fixed; z-index: 4; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); display: flex; flex-wrap: wrap; gap: 5px; width: min(860px, calc(100vw - 16px)); padding: 6px; background: var(--card); border: 1px solid var(--gold); border-radius: 14px; box-shadow: 0 4px 16px #0006; }
 #pen[hidden] { display: none; } #pen.kb { bottom: calc(var(--up) + 6px); }
-#pen button { flex: 1 1 62px; min-height: 42px; padding: 0 4px; font-size: 14px; white-space: nowrap; } #pen button[hidden] { display: none; }
+#pen button { flex: 1 1 62px; min-height: 42px; padding: 0 4px; font-size: 14px; white-space: nowrap; } #pen .ic { flex: 1 1 40px; display: grid; place-items: center; } #pen button[hidden] { display: none; }
 .writing #editBtn { visibility: hidden; } .writing #main .ins { display: none !important; }
 .flash { animation: flash 1.6s; } @keyframes flash { 0%, 60% { background: #ffd97866; } }
 
