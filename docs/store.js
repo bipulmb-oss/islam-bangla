@@ -1,7 +1,7 @@
 // ডেটা আর সিঙ্ক। প্রতিটা পাতা, অংশ, লেখা একেকটা node: {id, parent, type, pos, data, del, at, dirty}
 // সব বদল আগে এই ডিভাইসে (IndexedDB) জমা হয়, তারপর GitHub-এর "data" শাখার state.json-এ যায়।
 // state.json-এ শুধু বদলানো node থাকে (at > 0); শুরুর লেখা (data.js) সব অ্যাপের ভেতরেই আছে। ছবি আলাদা ফাইলে: img/<নাম>.jpg
-const APP = { code: 12, name: "3.0" };
+const APP = { code: 13, name: "3.1" };
 const IN_APP = location.hostname === "appassets.androidplatform.net";
 const TEST = location.hostname.endsWith("localhost");   // phone.localhost = পরীক্ষার দ্বিতীয় ডিভাইস
 const REPO = "bipulmb-oss/islam-bangla";

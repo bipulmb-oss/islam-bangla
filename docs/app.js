@@ -600,7 +600,7 @@
     const like = type && type !== "head" && type !== "img" ? type : DEFAULT_TYPE[sec.data.kind] || "text", same = like === type;
     const num = same && like === "verse" && ref === l.at(-1) && String(ref.data.n || "").replace(/[০-৯]/g, c => "০১২৩৪৫৬৭৮৯".indexOf(c));
     const data = { text: () => "", verse: () => ({ ...(/^\d+$/.test(num) ? { n: bn(+num + 1) } : {}), t: "" }), fact: () => ({ k: "", v: [""] }),
-      row: () => (same ? ref.data : ["", ""]).map(() => ""), card: () => ({ name: "", pairs: same && ref.data.pairs.length ? ref.data.pairs.map(p => [p[0], ""]) : [["", ""]] }) }[like]();
+      row: () => (same ? ref.data : ["", ""]).map(() => ""), card: () => ({ name: "", pairs: [["", ""]] }) }[like]();
     const draft = { id: Store.newId(), parent: at.parent, type: "item", pos: place(at.parent, at.ref, at.before), data, del: 0 };
     const li = made(html(draft, sec.data.kind, l.length)), by = at.ref && list.querySelector(`[data-id="${CSS.escape(at.ref)}"]`);
     if (by) by[at.before ? "before" : "after"](li); else list.append(li);
