@@ -30,7 +30,7 @@ static class Islam
         {
             string edge = Path.Combine(Environment.GetEnvironmentVariable(root) ?? "", @"Microsoft\Edge\Application\msedge.exe");
             if (!File.Exists(edge)) continue;
-            Process.Start(new ProcessStartInfo(edge, "--app=\"" + url + "\" --user-data-dir=\"" + dir + "data\" --no-first-run --no-default-browser-check --window-size=1150,850") { UseShellExecute = false });
+            Process.Start(new ProcessStartInfo(edge, "--app=\"" + url + "\" --user-data-dir=\"" + dir + "data\" --no-first-run --no-default-browser-check --disable-features=Translate --window-size=1150,850") { UseShellExecute = false });
             return;
         }
         MessageBox.Show("Microsoft Edge পাওয়া যায়নি। Edge ইনস্টল করে আবার চালু করুন।", "ইসলাম");
