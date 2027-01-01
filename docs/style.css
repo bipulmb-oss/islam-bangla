@@ -234,7 +234,7 @@ button:disabled { opacity: .5; cursor: default; }
 .list-acts { display: grid; gap: 8px; } .list-acts button { text-align: start; min-height: 50px; }
 .peek { color: var(--soft); margin: 0 0 12px; }
 .size { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; } .size span { flex: 1; font-weight: 600; }
-.ver { color: var(--soft); text-align: center; margin: 14px 0 0; }
+.upd { width: 100%; min-height: 50px; margin-top: 12px; } .ver { color: var(--soft); text-align: center; margin: 14px 0 0; }
 .hist li { border-top: 1px solid var(--line); padding: 10px 0; } .hist p { margin: 2px 0 8px; white-space: pre-line; } .hist small { color: var(--soft); font-size: 14px; }
 .lose { position: sticky; bottom: -20px; background: var(--tint); border-radius: 12px; padding: 12px; margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .lose p { margin: 0; flex: 1 0 100%; font-weight: 600; } .lose button { flex: 1; }
 fieldset { border: 0; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 8px; } legend { font-weight: 600; font-size: 15px; padding: 0 0 6px; }

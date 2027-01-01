@@ -754,7 +754,8 @@
       <div class="size"><span>সেলের ভেতরের ফাঁকা</span>${[["s", "কম"], ["m", "মাঝারি"], ["l", "বেশি"]].map(([k, n]) => `<button type="button" data-gap="${k}">${n}</button>`).join("")}</div>
       <div class="size"><span>সব হেডলাইন</span>${[["left", "বামে"], ["center", "মাঝে"]].map(([k, n]) => `<button type="button" data-align="${k}">${n}</button>`).join("")}</div>
       <p class="peek" id="syncText"></p>
-      <div class="list-acts">${link}<button type="button" data-m="hist">আগের লেখা ও মোছা লেখা ফেরান</button></div><p class="ver">ভার্সন ${bn(APP.name)}</p>`);
+      <div class="list-acts">${link}<button type="button" data-m="hist">আগের লেখা ও মোছা লেখা ফেরান</button></div><button type="button" class="main upd" id="update">আপডেট করুন</button><p class="ver" id="updSay" role="status">ভার্সন ${bn(APP.name)}</p>`);
+    $("update").onclick = update;
     $("minus").onclick = () => resize(-1); $("plus").onclick = () => resize(1); resize(0); status();
     dlg.querySelectorAll("[data-look]").forEach(b => b.onclick = () => look(b.dataset.look)); look(local.get("look") || "");
     dlg.querySelectorAll("[data-gap]").forEach(b => b.onclick = () => gap(b.dataset.gap)); gap(local.get("gap") || "s");
@@ -767,6 +768,35 @@
     press();
     const go = { hist, key, off };
     dlg.querySelectorAll("[data-m]").forEach(b => b.onclick = go[b.dataset.m]);
+  }
+  // নতুন ভার্সন আনা। আইফোনে বসিয়ে নিজেই আবার খোলে; অ্যান্ড্রয়েডে APK নামে (বসাতে ফোন নিজে জিজ্ঞেস করে)
+  async function update() {
+    const b = $("update"), say = t => { if (b.isConnected) $("updSay").textContent = t; };
+    const again = () => { local.set("upd", APP.name); location.reload(); };
+    b.disabled = true; say("নতুন ভার্সন খুঁজছি…");
+    try {
+      const v = await Store.checkVersion();
+      if (IN_APP) {
+        if (!v) throw 0;
+        if (!Store.update) return say(`সবচেয়ে নতুন ভার্সনই আছে: ${bn(APP.name)}`);
+        say(`ভার্সন ${bn(v.name)} নামছে। নামলে ফাইলটা খুলে Update চাপুন।`);
+        return $("updLink").click();
+      }
+      const r = "serviceWorker" in navigator && await navigator.serviceWorker.getRegistration();
+      if (!r) return again();
+      await r.update();
+      const w = r.installing || r.waiting;
+      if (w) {
+        say("নতুন ভার্সন বসছে…");
+        await new Promise((ok, no) => {
+          const look = () => w.state === "activated" ? ok() : w.state === "redundant" && no();
+          w.addEventListener("statechange", look); look();
+        });
+        return again();
+      }
+      say(Store.update ? `ভার্সন ${bn(v.name)} আসছে। ৫ মিনিট পর আবার চাপুন।` : `সবচেয়ে নতুন ভার্সনই আছে: ${bn(APP.name)}`);
+    } catch { say("আনা গেল না। ইন্টারনেট দেখে আবার চাপুন।"); }
+    finally { b.disabled = false; }
   }
   const KEY_URL = "https://github.com/settings/personal-access-tokens/new?name=islam-app&description=Islam%20app%20sync&expires_in=none&contents=write";
   function key() {
@@ -1015,6 +1045,8 @@
   Store.onData = draw;   // লেখার জানালা আলাদা <dialog>, তাই লেখার মাঝে আঁকলেও হারায় না
   Store.start().then(() => {
     route(); status(); Store.sync();
+    const was = local.get("upd");
+    if (was) { local.set("upd", ""); toast(was === APP.name ? `সবচেয়ে নতুন ভার্সনই আছে: ${bn(APP.name)}` : `আপডেট হয়েছে: ভার্সন ${bn(APP.name)}`, null, 5000); }
     if (!local.get("dbl")) { local.set("dbl", 1); toast("যেকোনো লেখায় ডাবল ক্লিক করলেই বদলানো যায়", null, 6000); }
   });
 

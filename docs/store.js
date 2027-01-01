@@ -1,7 +1,7 @@
 // ডেটা আর সিঙ্ক। প্রতিটা পাতা, অংশ, লেখা একেকটা node: {id, parent, type, pos, data, del, at, dirty}
 // সব বদল আগে এই ডিভাইসে (IndexedDB) জমা হয়, তারপর GitHub-এর "data" শাখার state.json-এ যায়।
 // state.json-এ শুধু বদলানো node থাকে (at > 0); শুরুর লেখা (data.js) সব অ্যাপের ভেতরেই আছে। ছবি আলাদা ফাইলে: img/<নাম>.jpg
-const APP = { code: 9, name: "2.7" };
+const APP = { code: 10, name: "2.8" };
 const IN_APP = location.hostname === "appassets.androidplatform.net";
 const TEST = location.hostname.endsWith("localhost");   // phone.localhost = পরীক্ষার দ্বিতীয় ডিভাইস
 const REPO = "bipulmb-oss/islam-bangla";
@@ -169,8 +169,8 @@ const Store = (() => {
   async function checkVersion() {
     try {
       const v = await (await fetch(VERSION_URL, { cache: "no-store" })).json();
-      S.update = v.code > APP.code ? v : null; S.onState();
-    } catch { /* পরেরবার খোলার সময় দেখবে */ }
+      S.update = v.code > APP.code ? v : null; S.onState(); return v;
+    } catch { return null; /* পরেরবার খোলার সময় দেখবে */ }
   }
 
   async function start() {
@@ -193,7 +193,7 @@ const Store = (() => {
     checkVersion();
   }
 
-  return Object.assign(S, {
+  return Object.assign(S, { checkVersion,
     nodes, children, change, sync, start, pending, newId, addImg,
     img: name => imgs.get(name) || "",
     history: () => hist,
